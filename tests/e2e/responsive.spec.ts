@@ -70,15 +70,6 @@ async function answerUntil(page: Page, questionNumber: number) {
   }
 }
 
-async function longPress(page: Page, selector: string) {
-  const option = page.locator(selector).first();
-  const box = (await option.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(500);
-  await page.mouse.up();
-}
-
 test.describe('responsive layout', () => {
   test('login screen fits the viewport', async ({ page }) => {
     await openApp(page);
@@ -151,9 +142,10 @@ test.describe('responsive layout', () => {
       expect(box.width).toBeLessThanOrEqual(grid.width + 1);
     }
 
-    await longPress(page, '.option-card');
+    await page.locator('.option-media-viewer').first().click();
     const dialog = page.locator('.photo-modal');
     await expect(dialog).toBeVisible();
+    await expect(page.locator('.option-card').first()).toHaveAttribute('aria-pressed', 'false');
     await expectInsideViewport(page, '.photo-modal-image, .photo-modal-video');
     await expectInsideViewport(page, '.modal-close-btn');
     expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden');

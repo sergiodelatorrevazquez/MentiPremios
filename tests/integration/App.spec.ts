@@ -483,8 +483,7 @@ describe('App - Visor multimedia de respuestas', () => {
     vi.clearAllMocks();
   });
 
-  it('abre y cierra el visor de una imagen mediante pulsacion larga', async () => {
-    vi.useFakeTimers();
+  it('abre y cierra el visor de una imagen al tocar la miniatura', async () => {
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
@@ -493,21 +492,16 @@ describe('App - Visor multimedia de respuestas', () => {
       await continuarPregunta(wrapper);
     }
 
-    const multimediaOption = wrapper.find('.option-card');
-    await multimediaOption.trigger('mousedown');
-    vi.advanceTimersByTime(300);
-    await wrapper.vm.$nextTick();
+    await wrapper.find('.option-media-viewer').trigger('click');
 
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
     expect(wrapper.find('.photo-modal-image').exists()).toBe(true);
 
     await wrapper.find('.modal-close-btn').trigger('click');
     expect(wrapper.find('.photo-modal').exists()).toBe(false);
-    vi.useRealTimers();
   });
 
-  it('no selecciona la opción al abrir el visor con pulsación larga', async () => {
-    vi.useFakeTimers();
+  it('abrir la miniatura no selecciona la opción', async () => {
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
@@ -519,21 +513,14 @@ describe('App - Visor multimedia de respuestas', () => {
     const multimediaOption = wrapper.find('.option-card');
     expect(multimediaOption.classes()).not.toContain('option-card--selected');
 
-    await multimediaOption.trigger('mousedown');
-    vi.advanceTimersByTime(300);
-    await wrapper.vm.$nextTick();
-    await multimediaOption.trigger('mouseup');
-    await multimediaOption.trigger('click');
-    await wrapper.vm.$nextTick();
+    await wrapper.find('.option-media-viewer').trigger('click');
 
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
     expect(wrapper.find('.option-card').classes()).not.toContain('option-card--selected');
     expect(wrapper.find('button.button-primary').attributes('disabled')).toBeDefined();
-    vi.useRealTimers();
   });
 
-  it('vuelve a seleccionar con un clic corto tras una pulsación larga', async () => {
-    vi.useFakeTimers();
+  it('permite seleccionar la opción tocando la tarjeta después de cerrar el visor', async () => {
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
@@ -542,18 +529,13 @@ describe('App - Visor multimedia de respuestas', () => {
       await continuarPregunta(wrapper);
     }
 
-    await wrapper.find('.option-card').trigger('mousedown');
-    vi.advanceTimersByTime(300);
-    await wrapper.vm.$nextTick();
-    await wrapper.find('.option-card').trigger('mouseup');
+    await wrapper.find('.option-media-viewer').trigger('click');
     await wrapper.find('.modal-close-btn').trigger('click');
-    vi.advanceTimersByTime(20);
 
-    await wrapper.findAll('.option-card')[1].trigger('click');
+    await wrapper.find('.option-card').trigger('click');
     await wrapper.vm.$nextTick();
 
-    expect(wrapper.findAll('.option-card')[1].classes()).toContain('option-card--selected');
-    vi.useRealTimers();
+    expect(wrapper.find('.option-card').classes()).toContain('option-card--selected');
   });
 });
 
@@ -609,7 +591,6 @@ describe('App - métricas', () => {
   });
 
   it('cuenta un fallo de multimedia al abrir un asset no disponible', async () => {
-    vi.useFakeTimers();
     // En el entorno de test todos los assets existen, así que se simula la
     // situación de despliegue en la que un archivo falta.
     const opcion = preguntas[6].opciones[0];
@@ -625,18 +606,14 @@ describe('App - métricas', () => {
 
     expect(metrics.value('multimedia_failed')).toBe(0);
 
-    await wrapper.find('.option-card').trigger('mousedown');
-    vi.advanceTimersByTime(300);
-    await wrapper.vm.$nextTick();
+    await wrapper.find('.option-media-viewer').trigger('click');
 
     expect(metrics.value('multimedia_failed')).toBe(1);
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
     opcion.multimedia = multimediaOriginal;
-    vi.useRealTimers();
   });
 
   it('no cuenta fallo de multimedia cuando el asset está disponible', async () => {
-    vi.useFakeTimers();
     const wrapper = mount(App);
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
@@ -644,13 +621,10 @@ describe('App - métricas', () => {
       await continuarPregunta(wrapper);
     }
 
-    await wrapper.find('.option-card').trigger('mousedown');
-    vi.advanceTimersByTime(300);
-    await wrapper.vm.$nextTick();
+    await wrapper.find('.option-media-viewer').trigger('click');
 
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
     expect(metrics.value('multimedia_failed')).toBe(0);
-    vi.useRealTimers();
   });
 
   it('no cuenta invitaciones usadas cuando el envío falla', async () => {

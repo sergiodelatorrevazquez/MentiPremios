@@ -65,51 +65,22 @@ const multimediaActual = ref<Multimedia | null>(null);
  */
 const gala = ref<ResultadoEncuesta | null>(null);
 const errorGala = ref<string | null>(null);
-let pressTimer: ReturnType<typeof setTimeout> | null = null;
-let longPressTriggered = false;
 
 function handleQuestionSelect(optionId: OptionId) {
-  // Una pulsación larga abre el visor y, al soltar, el navegador emite también
-  // un click. Sin esta guarda la opción quedaría seleccionada sin querer.
-  if (longPressTriggered) return;
   seleccionarRespuesta(optionId);
 }
 
-function handleQuestionLongPressStart(multimedia: Multimedia) {
-  handlePressStart(multimedia);
-}
-
-function handleQuestionLongPressEnd() {
-  handlePressEnd();
-}
-
-function iniciarVisor(multimedia: Multimedia) {
+function abrirVisorMultimedia(multimedia: Multimedia) {
   // El asset puede no existir en el despliegue: se cuenta el intento para que
   // el dato llegue a tiempo, sin exponer la ruta del archivo en la métrica.
   if (multimedia.unavailable) metrics.increment('multimedia_failed');
   multimediaActual.value = multimedia;
   visorMultimediaAbierto.value = true;
-  longPressTriggered = true;
 }
 
 function cerrarVisorMultimedia() {
   visorMultimediaAbierto.value = false;
   multimediaActual.value = null;
-}
-
-function handlePressStart(multimedia: Multimedia) {
-  longPressTriggered = false;
-  pressTimer = setTimeout(() => {
-    iniciarVisor(multimedia);
-  }, 300);
-}
-
-function handlePressEnd() {
-  if (pressTimer) {
-    clearTimeout(pressTimer);
-    pressTimer = null;
-  }
-  setTimeout(() => { longPressTriggered = false; }, 10);
 }
 
 const puedeContinuarLogin = computed(() => palabraSecreta.value.trim().length > 0 && !enviando.value);
@@ -343,8 +314,7 @@ function volverAtras() {
             :has-submission-error="!!error"
             @select-option="handleQuestionSelect"
             @update:justification="actualizarJustificacion"
-            @long-press-start="handleQuestionLongPressStart"
-            @long-press-end="handleQuestionLongPressEnd"
+            @open-media="abrirVisorMultimedia"
             @go-back="volverAtras"
             @submit="responderYPasarSiguiente"
           />

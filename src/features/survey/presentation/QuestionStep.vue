@@ -17,22 +17,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   (event: 'select-option', optionId: OptionId): void;
   (event: 'update:justification', justification: string): void;
-  (event: 'long-press-start', multimedia: Multimedia): void;
-  (event: 'long-press-end'): void;
+  (event: 'open-media', multimedia: Multimedia): void;
   (event: 'go-back'): void;
   (event: 'submit'): void;
 }>();
 
 function onOptionClick(optionId: OptionId) {
   emit('select-option', optionId);
-}
-
-function onPressStart(multimedia: Multimedia) {
-  emit('long-press-start', multimedia);
-}
-
-function onPressEnd() {
-  emit('long-press-end');
 }
 
 function onSubmit() {
@@ -72,62 +63,73 @@ function onGoBack() {
       class="options-grid"
       :class="'options-grid--' + props.question.opciones.length"
     >
-      <button
+      <div
         v-for="opcion in props.question.opciones"
         :key="opcion.id"
-        type="button"
-        class="option-card"
-        :aria-pressed="props.selectedOptionId === opcion.id"
-        :class="{
-          'option-card--selected': props.selectedOptionId === opcion.id,
-          'option-card--with-media': opcion.multimedia,
-        }"
-        @click="onOptionClick(opcion.id)"
-        @mousedown="opcion.multimedia && onPressStart(opcion.multimedia)"
-        @mouseup="onPressEnd()"
-        @mouseleave="onPressEnd()"
-        @touchstart="opcion.multimedia && onPressStart(opcion.multimedia)"
-        @touchend="onPressEnd()"
+        class="option-card-shell"
       >
-        <div
-          v-if="opcion.multimedia"
-          class="option-media"
+        <button
+          type="button"
+          class="option-card"
+          :aria-pressed="props.selectedOptionId === opcion.id"
+          :class="{
+            'option-card--selected': props.selectedOptionId === opcion.id,
+            'option-card--with-media': opcion.multimedia,
+          }"
+          @click="onOptionClick(opcion.id)"
         >
-          <img
-            v-if="opcion.multimedia.unavailable"
-            class="option-media-thumbnail"
-            :src="opcion.multimedia.src"
-            :alt="opcion.multimedia.alt"
-            loading="lazy"
-            decoding="async"
+          <div
+            v-if="opcion.multimedia"
+            class="option-media"
           >
-          <img
-            v-else-if="opcion.multimedia.tipo === 'imagen'"
-            class="option-media-thumbnail"
-            :src="opcion.multimedia.src"
-            :alt="opcion.multimedia.alt"
-            loading="lazy"
-            decoding="async"
-          >
-          <video
-            v-else
-            class="option-media-thumbnail"
-            muted
-            playsinline
-            preload="none"
-            :poster="'/media-unavailable.svg'"
-            :aria-label="opcion.multimedia.alt"
-          >
-            <source
-              v-for="source in opcion.multimedia.sources"
-              :key="source.src"
-              :src="source.src"
-              :type="source.type"
+            <img
+              v-if="opcion.multimedia.unavailable"
+              class="option-media-thumbnail"
+              :src="opcion.multimedia.src"
+              :alt="opcion.multimedia.alt"
+              loading="lazy"
+              decoding="async"
             >
-          </video>
-        </div>
-        <span class="option-text">{{ opcion.texto }}</span>
-      </button>
+            <img
+              v-else-if="opcion.multimedia.tipo === 'imagen'"
+              class="option-media-thumbnail"
+              :src="opcion.multimedia.src"
+              :alt="opcion.multimedia.alt"
+              loading="lazy"
+              decoding="async"
+            >
+            <video
+              v-else
+              class="option-media-thumbnail"
+              muted
+              playsinline
+              preload="none"
+              :poster="'/media-unavailable.svg'"
+              :aria-label="opcion.multimedia.alt"
+            >
+              <source
+                v-for="source in opcion.multimedia.sources"
+                :key="source.src"
+                :src="source.src"
+                :type="source.type"
+              >
+            </video>
+          </div>
+          <span class="option-text">{{ opcion.texto }}</span>
+        </button>
+        <button
+          v-if="opcion.multimedia"
+          type="button"
+          class="option-media-viewer"
+          :aria-label="'Abrir multimedia en grande: ' + (opcion.multimedia.alt ?? opcion.texto)"
+          @click="emit('open-media', opcion.multimedia)"
+        >
+          <span
+            class="option-media-viewer-icon"
+            aria-hidden="true"
+          >↗</span>
+        </button>
+      </div>
     </div>
     <div
       v-else
@@ -219,6 +221,16 @@ function onGoBack() {
   margin-top: 24px;
 }
 
+.option-card-shell {
+  position: relative;
+  min-width: 0;
+  transition: transform 0.15s ease;
+}
+
+.option-card-shell:hover {
+  transform: translateY(-2px);
+}
+
 .justification-field {
   margin-top: 20px;
 }
@@ -230,6 +242,8 @@ function onGoBack() {
 }
 
 .option-card {
+  width: 100%;
+  height: 100%;
   min-width: 0;
   background: var(--color-surface);
   border: 2px solid rgba(11, 61, 11, 0.2);
@@ -246,7 +260,6 @@ function onGoBack() {
 .option-card:hover {
   border-color: rgba(11, 61, 11, 0.45);
   background: rgba(144, 238, 144, 0.1);
-  transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(11, 61, 11, 0.12);
 }
 
@@ -259,7 +272,6 @@ function onGoBack() {
 
 .option-card--selected:hover {
   background: var(--color-primary-dark);
-  transform: translateY(-2px);
 }
 
 .option-card--with-media {
@@ -275,6 +287,39 @@ function onGoBack() {
   border-radius: 8px;
   overflow: hidden;
   background: rgba(11, 61, 11, 0.08);
+}
+
+.option-media-viewer {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: calc(100% - 20px);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.option-media-viewer:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: -3px;
+}
+
+.option-media-viewer-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .option-media-thumbnail {

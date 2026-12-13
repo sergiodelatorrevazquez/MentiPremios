@@ -200,42 +200,32 @@ describe('QuestionStep', () => {
       expect(wrapper.emitted('go-back')).toBeUndefined();
     });
 
-    it('emite el inicio de pulsación solo en opciones con multimedia', async () => {
+    it('abre multimedia con una acción accesible sin seleccionar la opción', async () => {
+      const multimedia = {
+        tipo: 'imagen' as const,
+        src: '/assets/foto-1.jpg',
+        alt: 'Foto 1',
+        unavailable: false,
+      };
       const conMedia = {
         ...preguntas[0],
         opciones: [
           {
             ...preguntas[0].opciones[0],
-            multimedia: {
-              tipo: 'imagen' as const,
-              src: '/assets/foto-1.jpg',
-              alt: 'Foto 1',
-              unavailable: false,
-            },
+            multimedia,
           },
           preguntas[0].opciones[1],
         ],
       };
       const wrapper = mountQuestionStep({ question: conMedia });
+      const viewerButton = wrapper.find('.option-media-viewer');
 
-      await wrapper.findAll('.option-card')[0].trigger('mousedown');
-      await wrapper.findAll('.option-card')[0].trigger('touchstart');
-      await wrapper.findAll('.option-card')[1].trigger('mousedown');
+      expect(wrapper.findAll('.option-media-viewer')).toHaveLength(1);
+      expect(viewerButton.attributes('aria-label')).toContain('Foto 1');
+      await viewerButton.trigger('click');
 
-      expect(wrapper.emitted('long-press-start')).toHaveLength(2);
-      expect(wrapper.emitted('long-press-start')![0]).toHaveLength(1);
-    });
-
-    it('emite el fin de la pulsación al soltar o al salir', async () => {
-      const wrapper = mountQuestionStep({ question: preguntaConVideo() });
-      const card = wrapper.findAll('.option-card')[0];
-
-      await card.trigger('mousedown');
-      await card.trigger('mouseup');
-      await card.trigger('mouseleave');
-      await card.trigger('touchend');
-
-      expect(wrapper.emitted('long-press-end')).toHaveLength(3);
+      expect(wrapper.emitted('open-media')).toEqual([[multimedia]]);
+      expect(wrapper.emitted('select-option')).toBeUndefined();
     });
   });
 
