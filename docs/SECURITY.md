@@ -15,22 +15,23 @@ lo que permite que una app sin servidor trate las palabras como secretas.
 
 Hay **una colección por persona**, `codes`, con un documento por persona. Antes
 de votar es literalmente un campo, `voted: false`. Al votar se le añade
-`voted: true` y un campo por pregunta con la opción elegida. **No guarda ningún
-dato de la persona** —ni nombre, ni horas, ni versión—, porque el identificador
-ya la identifica. No hay documento de voto aparte.
+`voted: true`, un campo por pregunta con la opción elegida y el mapa
+`justifications`, con texto obligatorio y no vacío por ID de pregunta. No se
+guarda el nombre ni metadatos personales —como horas o versión—, porque el
+identificador ya identifica el documento. No hay documento de voto aparte.
 
 Y hay un **único documento de totales**, `votes/actual`, con un contador por
-opción de la galería. No es una colección de personas: es un contador agregado,
-y su identificador está escrito en el bundle. Las reglas no permiten crearlo ni
-borrarlo desde un cliente, así que ese documento lo crea el organizador a mano,
-una vez, en la consola.
+opción y una lista de justificaciones por pregunta. No es una colección de
+personas: son datos agregados, y su identificador está escrito en el bundle.
+Las reglas no permiten crearlo ni borrarlo desde un cliente, así que ese
+documento lo crea el organizador a mano, una vez, en la consola.
 
 ## Qué permiten las reglas
 
 | Ruta | Permitido |
 |---|---|
-| `codes/{id}` | `get`. `update` solo en el sentido `false → true` de `voted`, y solo los once campos de la lista blanca: `voted` y las diez preguntas. `list`, `create` y `delete` prohibidos. |
-| `votes/actual` | Solo `get`. `update` únicamente con los diez contadores, uno por pregunta, cada uno exactamente `+ 1`. `list`, `create` y `delete` prohibidos. |
+| `codes/{id}` | `get`. `update` solo en el sentido `false → true` de `voted`, y solo los doce campos de la lista blanca: `voted`, las diez preguntas y el mapa `justifications`, limitado a los IDs de pregunta y texto no vacío. `list`, `create` y `delete` prohibidos. |
+| `votes/actual` | `get` para cualquier cliente. `update` únicamente con los diez contadores, uno por pregunta, cada uno exactamente `+ 1`, y las diez listas de justificaciones, cada una conservando lo anterior y añadiendo un texto no vacío. `list`, `create` y `delete` prohibidos. |
 | `palabrasClave/{id}` | Solo `create`. |
 | `/{document=**}` | Nada. Red de seguridad para lo que no se declare. |
 
@@ -44,7 +45,7 @@ exija tocar también `firestore.rules`.
 Las de `votes` son más estrictas, porque los contadores los van a escribir
 clientes y de ellos sale lo que se anuncia como ganador:
 
-- `changedKeys.size() == 10` y `changedKeys.hasOnly([...48 opciones del catálogo])`
+- `changedKeys.size() == 11` y `changedKeys.hasOnly([...48 opciones del catálogo, 'justifications'])`
   impiden añadir campos o tocar contadores de la nada.
 - Diez cláusulas `changedKeys.hasAny([...opciones de esa pregunta])` obligan a que
   cada voto toque **exactamente una** opción de cada premio. Sin ellas, un
@@ -56,6 +57,8 @@ clientes y de ellos sale lo que se anuncia como ganador:
   debe valer el número anterior más uno". Las 48 llamadas están unidas con `&&`,
   así que tienen que pasar todas. Cachear el diff evita superar el límite de
   expresiones evaluadas por Firestore Rules.
+- Cada envío agrega una justificación a la lista de cada pregunta, sin eliminar
+  las anteriores. Esas listas también están en `votes/actual`.
 
 El cliente escribe el número final y no usa `increment()`: la regla solo puede
 comprobar el incremento si ve el valor en `request.resource.data`.
@@ -76,26 +79,27 @@ diseño elimina por completo, no por dificultad.
 y ninguna invitación ya votada vuelve a `false`. Lo garantiza la regla, no una
 comparación en un servidor.
 
-**No hay nada que reconciliar.** El voto vive en el propio documento, así que
-guardarlo es **una única escritura**. Los contadores de la galería son una segunda
-escritura, pero **van en la misma transacción de Firestore**: el servidor aplica
-las dos o ninguna. No existe el estado en que la respuesta está guardada y la
-invitación libre, ni el voto huérfano que haya que arreglar, ni el caso
-contrario —el contador que sube y la respuesta que no— que dejaría la gala
-anunciando un reparto que nadie votó.
+**No hay nada que reconciliar.** El voto y sus justificaciones viven en el
+propio documento, así que guardarlo es **una única escritura**. Los contadores
+de la galería son una segunda escritura, pero **van en la misma transacción de
+Firestore**: el servidor aplica las dos o ninguna. No existe el estado en que la
+respuesta está guardada y la invitación libre, ni el voto huérfano que haya que
+arreglar, ni el caso contrario —el contador que sube y la respuesta que no— que
+dejaría la gala anunciando un reparto que nadie votó.
 
-## El coste: leer a un amigo devuelve sus respuestas
+## El coste: leer a un amigo devuelve sus respuestas y justificaciones
 
 El `get` del login es el mismo que puede hacer cualquiera con una palabra, y
 devuelve el documento entero. Como el voto vive ahí, **quien tiene la palabra de
-alguien ve también cómo votó**. Las reglas no pueden evitarlo sin romper el
-login, que necesita exactamente esa lectura.
+alguien ve también cómo votó y las justificaciones que escribió**. Las reglas
+no pueden evitarlo sin romper el login, que necesita exactamente esa lectura.
 
 Se gana un documento por persona, una escritura y cero reconciliación. Se
-pierde que el secreto de la palabra sea también el secreto de las respuestas de
-esa persona. Es aceptable aquí porque son votaciones entre amigos y quien tiene
-la palabra de alguien ya es alguien de confianza para ella. Si algún día dejaría
-de ser cierto, el sitio es volver a dos colecciones o mover el voto al servidor.
+pierde que el secreto de la palabra sea también el secreto de las respuestas y
+justificaciones de esa persona. Es aceptable aquí porque son votaciones entre
+amigos y quien tiene la palabra de alguien ya es alguien de confianza para ella.
+Si algún día dejara de ser cierto, el sitio es volver a dos colecciones o mover
+el voto al servidor.
 
 ## Quién abre la gala
 
@@ -114,22 +118,20 @@ El número de lecturas es mínimo: un `get` de la invitación, un `get` de
 
 `votes/actual` se puede leer sin presentar ninguna palabra. No es un descuido:
 su ruta está en el bundle y `get` no admite condiciones sin credenciales, porque
-no hay ninguna. Quien abra las herramientas de desarrollo de la web y pegue
-cinco líneas verá **el reparto completo de los votos**.
-
-Es aceptable porque el documento **no contiene datos de nadie**: ni quién votó,
-ni qué palabra usó, ni cuándo. Solo diez preguntas por el número de personas que
-eligió cada opción, que es exactamente la información que la gala enseña a
-mayor parte del grupo en la misma habitación. Aun así conviene decirlo: si algún
-día el reparto llegara a tener que ser secreto, este diseño no sirve y el sitio
-es mover los contadores al servidor.
+no hay ninguna. Quien abra las herramientas de desarrollo de la web podrá ver
+el reparto completo y **todas las justificaciones**, aunque la interfaz solo
+las muestre en la gala. El documento no indica quién escribió cada texto, qué
+palabra usó ni cuándo, pero las justificaciones pueden contener información
+personal o sensible: no incluyas ese tipo de datos. Si debieran ser privadas,
+este diseño no sirve y habría que mover su lectura al servidor.
 
 ## Lo que ve la consola de Firebase
 
 **Todo.** Opera con permisos de administrador y no le afectan estas reglas, que
 gobiernan a los clientes del SDK. El organizador sigue viendo la colección
-entera, el `voted` de cada quien y las respuestas, para montar la gala. La regla
-protege contra navegadores ajenos, no contra quien administra el proyecto.
+entera, el `voted` de cada quien, sus respuestas y sus justificaciones, para
+montar la gala. La regla protege contra navegadores ajenos, no contra quien
+administra el proyecto.
 
 ## Límites de la credencial
 

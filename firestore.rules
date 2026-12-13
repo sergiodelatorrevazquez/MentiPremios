@@ -26,12 +26,12 @@ service cloud.firestore {
       allow list: if false;
       allow create, delete: if false;
 
-      // Al votar se escribe, en el mismo documento, `voted` a true y un campo
-      // por pregunta con la opción elegida. `diff` acota el cambio a esa lista
+      // Al votar se escribe, en el mismo documento, `voted` a true, un campo
+      // por pregunta con la opción elegida y el mapa de justificaciones.
+      // `diff` acota el cambio a esa lista
       // exacta, así que no se pueden escribir campos inventados ni devolver
-      // una invitación ya votada a sin votar. No hay ningún otro campo que
-      // proteger: el documento no guarda datos sobre la persona aparte del
-      // identificador.
+      // una invitación ya votada a sin votar. El mapa debe contener únicamente
+      // justificaciones no vacías de preguntas conocidas.
       //
       // `admin` lo pone el organizador al crear la invitación y no lo toca
       // nadie: como no está en la lista blanca, no se puede alterar con una
@@ -53,7 +53,53 @@ service cloud.firestore {
           'foto',
           'video',
           'correa',
-        ]);
+          'justifications',
+        ])
+        && request.resource.data.justifications is map
+        && request.resource.data.justifications.keys().hasOnly([
+          'tonto',
+          'casper',
+          'comefeas',
+          'soltero',
+          'anecdota',
+          'meme',
+          'mensaje',
+          'foto',
+          'video',
+          'correa',
+        ])
+        && request.resource.data.justifications.keys().hasAll([
+          'tonto',
+          'casper',
+          'comefeas',
+          'soltero',
+          'anecdota',
+          'meme',
+          'mensaje',
+          'foto',
+          'video',
+          'correa',
+        ])
+        && request.resource.data.justifications.get('tonto', '') is string
+        && request.resource.data.justifications.get('casper', '') is string
+        && request.resource.data.justifications.get('comefeas', '') is string
+        && request.resource.data.justifications.get('soltero', '') is string
+        && request.resource.data.justifications.get('anecdota', '') is string
+        && request.resource.data.justifications.get('meme', '') is string
+        && request.resource.data.justifications.get('mensaje', '') is string
+        && request.resource.data.justifications.get('foto', '') is string
+        && request.resource.data.justifications.get('video', '') is string
+        && request.resource.data.justifications.get('correa', '') is string
+        && request.resource.data.justifications.get('tonto', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('casper', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('comefeas', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('soltero', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('anecdota', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('meme', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('mensaje', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('foto', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('video', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('correa', '').matches('.*\\S.*');
     }
 
     match /votes/{voteId} {
@@ -62,10 +108,21 @@ service cloud.firestore {
           || request.resource.data.get(optionId, 0) == resource.data.get(optionId, 0) + 1;
       }
 
+      function isJustificationListValid(questionId) {
+        let previous = resource.data.get('justifications', {}).get(questionId, []);
+        let current = request.resource.data.justifications.get(questionId, []);
+        return previous is list
+          && current is list
+          && current.size() == previous.size() + 1
+          && current.hasAll(previous)
+          && current[current.size() - 1] is string
+          && current[current.size() - 1].matches('.*\\S.*');
+      }
+
       function isVoteUpdateValid(id) {
         let changedKeys = changed();
         return id == 'actual'
-          && changedKeys.size() == 10
+          && changedKeys.size() == 11
           && changedKeys.hasOnly([
             'tonto-1',
             'tonto-2',
@@ -115,7 +172,43 @@ service cloud.firestore {
             'correa-2',
             'correa-3',
             'correa-4',
+            'justifications',
           ])
+          && request.resource.data.justifications is map
+          && request.resource.data.justifications.keys().hasOnly([
+            'tonto',
+            'casper',
+            'comefeas',
+            'soltero',
+            'anecdota',
+            'meme',
+            'mensaje',
+            'foto',
+            'video',
+            'correa',
+          ])
+          && request.resource.data.justifications.keys().hasAll([
+            'tonto',
+            'casper',
+            'comefeas',
+            'soltero',
+            'anecdota',
+            'meme',
+            'mensaje',
+            'foto',
+            'video',
+            'correa',
+          ])
+          && isJustificationListValid('tonto')
+          && isJustificationListValid('casper')
+          && isJustificationListValid('comefeas')
+          && isJustificationListValid('soltero')
+          && isJustificationListValid('anecdota')
+          && isJustificationListValid('meme')
+          && isJustificationListValid('mensaje')
+          && isJustificationListValid('foto')
+          && isJustificationListValid('video')
+          && isJustificationListValid('correa')
           && changedKeys.hasAny(['tonto-1', 'tonto-2', 'tonto-3', 'tonto-4'])
           && changedKeys.hasAny(['casper-1', 'casper-2', 'casper-3', 'casper-4', 'casper-5', 'casper-6'])
           && changedKeys.hasAny(['comefeas-1', 'comefeas-2', 'comefeas-3', 'comefeas-4'])

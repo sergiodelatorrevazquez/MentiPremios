@@ -125,13 +125,19 @@ describe('datos personales', () => {
 
   it('redacta las respuestas de la encuesta sin tocar el resto del contexto', () => {
     const context = redactContext(
-      { answers: { tonto: 'tonto-1' }, respuestas: { casper: 'casper-1' }, paso: 'questions' },
+      {
+        answers: { tonto: 'tonto-1' },
+        respuestas: { casper: 'casper-1' },
+        justifications: { tonto: 'texto personal' },
+        paso: 'questions',
+      },
       { secrets: [] },
     );
 
     expect(context).toEqual({
       answers: '[redactado]',
       respuestas: '[redactado]',
+      justifications: '[redactado]',
       paso: 'questions',
     });
   });

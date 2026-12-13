@@ -33,10 +33,15 @@ const preguntas: Pregunta[] = [
 const respuestasValidas = { tonto: 'tonto-1', casper: 'casper-1' } as const;
 
 function input(overrides: Partial<SubmitSurveyInput> = {}): SubmitSurveyInput {
+  const questions = overrides.questions ?? preguntas;
+
   return {
     invitationId: 'inv-1',
-    questions: preguntas,
+    questions,
     answers: { ...respuestasValidas },
+    justifications: Object.fromEntries(
+      questions.map((question) => [question.id, 'Justificación de prueba']),
+    ),
     persist: vi.fn(),
     ...overrides,
   };
@@ -50,6 +55,7 @@ describe('envío correcto', () => {
     expect(resultado).toEqual({
       invitationId: 'inv-1',
       answers: { ...respuestasValidas },
+      justifications: { tonto: 'Justificación de prueba', casper: 'Justificación de prueba' },
     });
     expect(persist).toHaveBeenCalledOnce();
     expect(persist).toHaveBeenCalledWith(resultado);
@@ -73,6 +79,35 @@ describe('envío correcto', () => {
 
     expect(Object.keys(resultado.answers)).toEqual(['tonto', 'casper']);
     expect(resultado.answers).toEqual({ tonto: 'tonto-2', casper: 'casper-2' });
+  });
+
+  it('incluye las justificaciones recibidas en el envío', async () => {
+    const resultado = await submitSurvey(input({
+      justifications: {
+        tonto: 'Porque siempre llega tarde.',
+        casper: 'Tiene un talento especial para desaparecer.',
+      },
+    }));
+
+    expect(resultado.justifications).toEqual({
+      tonto: 'Porque siempre llega tarde.',
+      casper: 'Tiene un talento especial para desaparecer.',
+    });
+  });
+
+  it('rechaza justificaciones ausentes o solo con espacios sin persistir', async () => {
+    const persist = vi.fn();
+
+    for (const justifications of [
+      { tonto: 'Una razón.' },
+      { tonto: '   ', casper: 'Otra razón.' },
+      { tonto: 'Una razón.', casper: '' },
+    ]) {
+      await expect(submitSurvey(input({ justifications, persist })))
+        .rejects.toBeInstanceOf(InvalidSubmissionError);
+    }
+
+    expect(persist).not.toHaveBeenCalled();
   });
 
   it('acepta las diez preguntas reales del catálogo', async () => {
@@ -123,12 +158,9 @@ describe('envío inválido', () => {
 
   it('no acepta un envío vacío, pero el filtro final es el servidor', async () => {
     const persist = vi.fn();
-    // validateSurveyAnswers solo comprueba consistencia con el catálogo recibido,
-    // así que un catálogo vacío y ninguna respuesta son mutuamente válidos.
-    // Cierra el hueco `firestore.rules`, cuya lista blanca no admite campos
-    // distintos de `voted` y de las diez preguntas.
+    // Un catálogo vacío y ninguna respuesta ni justificación son mutuamente válidos.
     await expect(submitSurvey(input({ questions: [], answers: {}, persist }))).resolves
-      .toEqual({ invitationId: 'inv-1', answers: {} });
+      .toEqual({ invitationId: 'inv-1', answers: {}, justifications: {} });
     expect(persist).toHaveBeenCalledOnce();
   });
 });

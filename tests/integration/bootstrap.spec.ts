@@ -27,6 +27,9 @@ function withStore(store: Partial<SurveyStore>): ReturnType<typeof createAppServ
 const respuestasCompletas = Object.fromEntries(
   preguntas.map((pregunta) => [pregunta.id, pregunta.opciones[0].id]),
 );
+const justificacionesCompletas = Object.fromEntries(
+  preguntas.map((pregunta) => [pregunta.id, 'Justificación de prueba']),
+);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -77,14 +80,17 @@ describe('createAppServices', () => {
       invitationId: 'inv-1',
       questions: preguntas,
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     })).resolves.toEqual({
       invitationId: 'inv-1',
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     });
 
     expect(saveSurvey).toHaveBeenCalledWith({
       invitationId: 'inv-1',
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     });
   });
 
@@ -96,6 +102,7 @@ describe('createAppServices', () => {
       invitationId: 'inv-1',
       questions: preguntas,
       answers: { tonto: 'tonto-1' },
+      justifications: justificacionesCompletas,
     })).rejects.toBeInstanceOf(InvalidSubmissionError);
 
     expect(saveSurvey).not.toHaveBeenCalled();
@@ -108,6 +115,7 @@ describe('createAppServices', () => {
       invitationId: 'inv-1',
       questions: preguntas,
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     })).rejects.toBeInstanceOf(InvalidInvitationError);
   });
 
@@ -118,6 +126,7 @@ describe('createAppServices', () => {
       invitationId: 'inv-1',
       questions: preguntas,
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     })).rejects.toBeInstanceOf(InvitationAlreadyUsedError);
   });
 
@@ -131,6 +140,7 @@ describe('createAppServices', () => {
       invitationId: 'inv-1',
       questions: preguntas,
       answers: respuestasCompletas,
+      justifications: justificacionesCompletas,
     };
 
     await expect(services.submitSurvey(request)).rejects.toBeInstanceOf(PersistenceError);

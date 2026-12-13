@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { doc, getDoc, type Firestore } from 'firebase/firestore';
 import { FirestoreResultsRepository } from '../../../src/infrastructure/firebase/firestoreResultsRepository';
+import { preguntas } from '../../../src/features/survey/domain/questions';
 
 vi.mock('firebase/firestore', () => ({
   // La ruta es la clave con la que se responde en cada test: la instancia de
@@ -68,11 +69,52 @@ describe('el acceso de quien organiza a la gala', () => {
 });
 
 describe('el documento de totales', () => {
+  const justificaciones = Object.fromEntries(preguntas.map((pregunta) => [pregunta.id, ['Motivo de prueba']]));
+
   it('lee el documento fijo de resumen, sin enumerar nada', async () => {
     respondeCon({ '/votes/actual': { 'tonto-1': 3 } });
 
-    await expect(repository().findSummary()).resolves.toEqual({ 'tonto-1': 3 });
+    await expect(repository().findSummary()).resolves.toEqual({
+      votos: { 'tonto-1': 3 },
+      justificaciones: {},
+    });
     expect(getDoc).toHaveBeenCalledWith('/votes/actual');
+  });
+
+  it('lee contadores y listas de justificaciones agrupadas por pregunta', async () => {
+    respondeCon({
+      '/votes/actual': {
+        'tonto-1': 3,
+        justifications: justificaciones,
+      },
+    });
+
+    await expect(repository().findSummary()).resolves.toEqual({
+      votos: { 'tonto-1': 3 },
+      justificaciones,
+    });
+  });
+
+  it('rechaza un mapa de justificaciones incompleto o mal formado', async () => {
+    respondeCon({
+      '/votes/actual': {
+        'tonto-1': 3,
+        justifications: { tonto: ['Motivo'], unknown: ['Otro'] },
+      },
+    });
+
+    await expect(repository().findSummary()).rejects.toThrow('Invalid question in justifications summary.');
+  });
+
+  it('rechaza justificaciones vacías aunque estén agrupadas correctamente', async () => {
+    respondeCon({
+      '/votes/actual': {
+        'tonto-1': 3,
+        justifications: { ...justificaciones, tonto: ['   '] },
+      },
+    });
+
+    await expect(repository().findSummary()).rejects.toThrow('Invalid justifications for question tonto.');
   });
 
   it('devuelve null si el documento todavía no existe', async () => {
@@ -104,7 +146,10 @@ describe('el documento de totales', () => {
       },
     });
 
-    await expect(repository().findSummary()).resolves.toEqual({ 'tonto-1': 3, 'tonto-6': 2 });
+    await expect(repository().findSummary()).resolves.toEqual({
+      votos: { 'tonto-1': 3, 'tonto-6': 2 },
+      justificaciones: {},
+    });
   });
 
   it('devuelve null si todos los contadores eran inservibles', async () => {
@@ -122,6 +167,6 @@ describe('el documento de totales', () => {
 
     const resumen = await repository().findSummary();
 
-    expect(Object.keys(resumen!).sort()).toEqual(['tonto-1', 'tonto-2']);
+    expect(resumen?.votos).toEqual({ 'tonto-1': 4, 'tonto-2': 1 });
   });
 });

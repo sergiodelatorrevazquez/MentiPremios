@@ -41,11 +41,13 @@ const {
   indicePreguntaActual,
   respuestaSeleccionada,
   respuestas,
+  justificaciones,
   cambiarPaso,
   iniciarEncuesta,
   seleccionarRespuesta,
   registrarRespuestaActual,
   volverPregunta,
+  actualizarJustificacion,
 } = useSurveyWizard(preguntas);
 
 const enviando = ref(false);
@@ -112,8 +114,14 @@ function handlePressEnd() {
 
 const puedeContinuarLogin = computed(() => palabraSecreta.value.trim().length > 0 && !enviando.value);
 const preguntaActual = computed(() => preguntas[indicePreguntaActual.value]);
+const justificacionActual = computed(
+  () => (preguntaActual.value ? justificaciones[preguntaActual.value.id] : '') ?? '',
+);
 const puedeContinuarPregunta = computed(
-  () => respuestaSeleccionada.value !== null && !enviando.value && !!preguntaActual.value,
+  () => respuestaSeleccionada.value !== null
+    && justificacionActual.value.trim().length > 0
+    && !enviando.value
+    && !!preguntaActual.value,
 );
 const puedeVolverAtras = computed(() => indicePreguntaActual.value > 0 && !enviando.value);
 const progreso = computed(() => Math.round(((indicePreguntaActual.value + 1) / preguntas.length) * 100));
@@ -217,6 +225,7 @@ async function responderYPasarSiguiente() {
       invitationId: codigo.value.id,
       questions: preguntas,
       answers: { ...respuestas },
+      justifications: { ...justificaciones },
     });
     mensaje.value = '¡Respuestas guardadas correctamente en MentiPremios!';
     metrics.increment('submission_succeeded');
@@ -324,6 +333,7 @@ function volverAtras() {
           <QuestionStep
             :question="preguntaActual"
             :selected-option-id="respuestaSeleccionada"
+            :justification="justificaciones[preguntaActual.id] ?? ''"
             :current-question-index="indicePreguntaActual"
             :total-questions="preguntas.length"
             :progress="progreso"
@@ -332,6 +342,7 @@ function volverAtras() {
             :is-submitting="enviando"
             :has-submission-error="!!error"
             @select-option="handleQuestionSelect"
+            @update:justification="actualizarJustificacion"
             @long-press-start="handleQuestionLongPressStart"
             @long-press-end="handleQuestionLongPressEnd"
             @go-back="volverAtras"

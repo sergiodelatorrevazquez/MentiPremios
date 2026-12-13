@@ -44,12 +44,16 @@ function instalar(estado: Estado): void {
 }
 
 const RESUMEN_VACIO = '/votes/actual';
+const justificacionesDePrueba = Object.fromEntries(
+  preguntas.map((pregunta) => [pregunta.id, 'Motivo de prueba']),
+);
 
 /** Voto completo y válido, con la primera opción de cada pregunta. */
 function votoCompleto(invitacionId = 'admindltv') {
   return {
     invitationId: invitacionId,
     answers: Object.fromEntries(preguntas.map((pregunta) => [pregunta.id, pregunta.opciones[0]!.id])),
+    justifications: justificacionesDePrueba,
   };
 }
 
@@ -103,32 +107,45 @@ describe('guardar un voto', () => {
     await repository.saveSurvey(votoCompleto('b'));
 
     expect(estado[RESUMEN_VACIO]?.[preguntas[0]!.opciones[0]!.id]).toBe(2);
+    expect(
+      (estado[RESUMEN_VACIO]?.justifications as Record<string, string[]>).tonto,
+    ).toEqual(['Motivo de prueba', 'Motivo de prueba']);
   });
 
-  it('escribe un contador por pregunta contestada y ninguno más', async () => {
+  it('escribe un contador por pregunta contestada y agrega todas las justificaciones', async () => {
     instalar({ '/codes/secreta': { voted: false }, [RESUMEN_VACIO]: {} });
 
     await new FirestoreSurveyRepository(db).saveSurvey({
       invitationId: 'secreta',
       answers: { tonto: 'tonto-2', casper: 'casper-3' },
+      justifications: justificacionesDePrueba,
     });
 
     const [, resumen] = escrituras;
 
-    expect(Object.keys(resumen?.datos ?? {}).sort()).toEqual(['casper-3', 'tonto-2']);
+    expect(resumen?.datos['casper-3']).toBe(1);
+    expect(resumen?.datos['tonto-2']).toBe(1);
+    expect(resumen?.datos.justifications).toEqual(
+      Object.fromEntries(preguntas.map((pregunta) => [pregunta.id, ['Motivo de prueba']])),
+    );
   });
 
-  it('marca la invitación como votada y guarda solo el identificador y las respuestas', async () => {
+  it('marca la invitación como votada y guarda las respuestas con sus justificaciones', async () => {
     instalar({ '/codes/secreta': { voted: false }, [RESUMEN_VACIO]: {} });
 
     await new FirestoreSurveyRepository(db).saveSurvey({
       invitationId: 'secreta',
       answers: { tonto: 'tonto-1' },
+      justifications: { ...justificacionesDePrueba, tonto: 'Por su sentido del humor.' },
     });
 
     const [voto] = escrituras;
 
-    expect(voto?.datos).toEqual({ voted: true, tonto: 'tonto-1' });
+    expect(voto?.datos).toEqual({
+      voted: true,
+      tonto: 'tonto-1',
+      justifications: { ...justificacionesDePrueba, tonto: 'Por su sentido del humor.' },
+    });
   });
 
   it('redondea hacia abajo un contador raro antes de sumarle uno', async () => {
@@ -142,6 +159,7 @@ describe('guardar un voto', () => {
     await new FirestoreSurveyRepository(db).saveSurvey({
       invitationId: 'secreta',
       answers: { tonto: 'tonto-1', casper: 'casper-1', meme: 'meme-1' },
+      justifications: justificacionesDePrueba,
     });
 
     const [, resumen] = escrituras;

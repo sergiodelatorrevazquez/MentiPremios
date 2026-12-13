@@ -45,10 +45,12 @@ export interface Pregunta {
 export type Respuestas = Record<string, string>;
 export type RespuestasEncuesta = Partial<Record<QuestionId, OptionId>>;
 export type RespuestasCompletas = Record<QuestionId, OptionId>;
+export type JustificacionesEncuesta = Partial<Record<QuestionId, string>>;
 
 export interface SurveySubmission {
   invitationId: string;
   answers: RespuestasCompletas;
+  justifications: Readonly<Record<QuestionId, string>>;
 }
 
 export interface PremioRespuesta {

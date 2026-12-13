@@ -10,12 +10,16 @@ import type {
   OptionId,
   Paso,
   Pregunta,
+  JustificacionesEncuesta,
   RespuestasEncuesta,
 } from '../domain/survey.types';
 
 export function useSurveyWizard(preguntas: readonly Pregunta[]) {
   const state = ref(createSurveyWizardState());
   const respuestas = reactive<RespuestasEncuesta>({});
+  const justificaciones = reactive<JustificacionesEncuesta>(
+    Object.fromEntries(preguntas.map((pregunta) => [pregunta.id, ''])),
+  );
 
   function syncState(nextState: typeof state.value) {
     state.value = nextState;
@@ -56,15 +60,22 @@ export function useSurveyWizard(preguntas: readonly Pregunta[]) {
     syncState(goToPreviousQuestion(getState(), preguntas));
   }
 
+  function actualizarJustificacion(texto: string) {
+    const preguntaActual = preguntas[state.value.indicePregunta];
+    if (preguntaActual) justificaciones[preguntaActual.id] = texto;
+  }
+
   return {
     pasoActual: computed<Paso>(() => state.value.paso),
     indicePreguntaActual: computed(() => state.value.indicePregunta),
     respuestaSeleccionada: computed(() => state.value.respuestaSeleccionada),
     respuestas,
+    justificaciones,
     cambiarPaso,
     iniciarEncuesta,
     seleccionarRespuesta,
     registrarRespuestaActual,
     volverPregunta,
+    actualizarJustificacion,
   };
 }

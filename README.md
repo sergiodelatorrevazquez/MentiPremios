@@ -62,7 +62,7 @@ codes/
 
 El **ID del documento es la palabra secreta**, y tiene que ir en minúsculas: tanto el cliente como el repositorio normalizan con `trim()` y `toLowerCase()` antes de leer.
 
-> Cada documento guarda también el voto de esa persona: al responder, el mismo documento pasa a `voted: true` y gana un campo por pregunta. No hay una segunda colección de respuestas. El documento no guarda ningún dato sobre la persona aparte del identificador, así que la pantalla de bienvenida muestra el identificador tal cual.
+> Cada documento guarda también el voto de esa persona: al responder, el mismo documento pasa a `voted: true`, gana un campo por pregunta y un mapa `justifications` con el texto obligatorio asociado a cada ID de pregunta. No hay una segunda colección de respuestas. No se guarda el nombre ni metadatos personales; el identificador del documento sigue siendo la palabra secreta.
 
 Para la **galería de premios** hacen falta dos cosas más en la consola, y las
 reglas no dejan hacerlas desde la app:
@@ -76,16 +76,18 @@ codes/
         └── admin: true  ← la marca que abre la galería
 ```
 
-`votes/actual` guarda un contador por opción y se incrementa en la **misma
-transacción** que el voto, así que no puede quedar el contador subido sin la
-respuesta. Si ese documento no existe, el primer voto falla entero. Es
-imprescindible crearlo antes de la gala. Detalle en
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+`votes/actual` guarda un contador por opción y una lista de justificaciones
+para cada pregunta. Ambos se actualizan en la **misma transacción** que el voto,
+así que no puede quedar el resumen actualizado sin la respuesta. Si ese
+documento no existe, el primer voto falla entero. Es imprescindible crearlo
+antes de la gala. Detalle en [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Quien escribe `admindltv` ve una tarta por pregunta con el reparto de los votos y
-la ganadora de cada premio, en lugar del cuestionario. La palabra **no está en
-el bundle**: la app comprueba la marca `admin` en el documento, y esa marca no
-la puede poner un cliente.
+la ganadora de cada premio, seguida de todas las justificaciones de esa
+pregunta, en lugar del cuestionario. La interfaz las muestra en la gala, pero
+el resumen de Firestore es legible por cualquier cliente. La palabra **no está
+en el bundle**: la app comprueba la marca `admin` en el documento, y esa marca
+no la puede poner un cliente.
 
 Y despliega las reglas, que son la barrera real de las palabras secretas:
 

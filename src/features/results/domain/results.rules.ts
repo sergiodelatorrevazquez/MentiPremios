@@ -4,6 +4,7 @@ import type {
   ResultadoEncuesta,
   ResultadoOpcion,
   ResultadoPregunta,
+  JustificacionesPorPregunta,
 } from './results.types';
 
 /**
@@ -54,10 +55,12 @@ export function calcularResultados(
 export function calcularResultadoEncuesta(
   preguntas: readonly Pregunta[],
   resumen: ResumenVotos,
+  justificaciones: JustificacionesPorPregunta = {},
 ): ResultadoEncuesta {
   return {
     total: contarParticipantes(preguntas, resumen),
     resultados: calcularResultados(preguntas, resumen),
+    justificaciones,
   };
 }
 

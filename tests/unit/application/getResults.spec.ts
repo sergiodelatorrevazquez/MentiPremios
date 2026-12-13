@@ -12,9 +12,11 @@ function almacen(overrides: Partial<ResultsStore> = {}): ResultsStore {
   };
 }
 
-const deOrganizador = (resumen: Record<string, number> | null) => almacen({
+const deOrganizador = (votos: Record<string, number> | null) => almacen({
   canAccessResults: vi.fn().mockResolvedValue(true),
-  findSummary: vi.fn().mockResolvedValue(resumen),
+  findSummary: vi.fn().mockResolvedValue(
+    votos === null ? null : { votos, justificaciones: {} },
+  ),
 });
 
 const CON_VOTOS = { 'tonto-1': 3, 'tonto-2': 1 };
@@ -53,6 +55,18 @@ describe('la palabra del organizador', () => {
 
     expect(resultado?.total).toBe(4);
     expect(resultado?.resultados).toHaveLength(preguntas.length);
+  });
+
+  it('propaga las justificaciones agrupadas por pregunta', async () => {
+    const justificaciones = { tonto: ['Por su sentido del humor.'] };
+    const store = almacen({
+      canAccessResults: vi.fn().mockResolvedValue(true),
+      findSummary: vi.fn().mockResolvedValue({ votos: CON_VOTOS, justificaciones }),
+    });
+
+    const resultado = await getResults({ secret: 'admindltv', questions: preguntas }, store);
+
+    expect(resultado?.justificaciones).toEqual(justificaciones);
   });
 
   it('normaliza la palabra igual que el login', async () => {

@@ -64,6 +64,7 @@ async function answerUntil(page: Page, questionNumber: number) {
 
   for (let current = 1; current < questionNumber; current += 1) {
     await page.locator('.option-card').first().click();
+    await page.locator('textarea').fill('Justificación para la prueba.');
     await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     await expect(page.getByText(`Pregunta ${current + 1} de ${LAST_QUESTION}`)).toBeVisible();
   }
@@ -207,12 +208,14 @@ test.describe('responsive layout', () => {
 
     for (let current = 1; current < LAST_QUESTION; current += 1) {
       await page.locator('.option-card').first().click();
+      await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     }
 
     const submit = page.getByRole('button', { name: 'Enviar y cerrar' });
     await expect(submit).toBeVisible();
     await page.locator('.option-card').first().click();
+    await page.locator('textarea').fill('Justificación para la prueba.');
     await submit.click();
 
     const retry = page.getByRole('button', { name: 'Reintentar envío' });
@@ -228,9 +231,11 @@ test.describe('responsive layout', () => {
 
     for (let current = 1; current < LAST_QUESTION; current += 1) {
       await page.locator('.option-card').first().click();
+      await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     }
     await page.locator('.option-card').first().click();
+    await page.locator('textarea').fill('Justificación para la prueba.');
     await page.getByRole('button', { name: 'Enviar y cerrar' }).click();
 
     await expect(page.getByText('Gracias por participar')).toBeVisible();

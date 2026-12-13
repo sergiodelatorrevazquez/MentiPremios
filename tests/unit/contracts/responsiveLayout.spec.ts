@@ -241,6 +241,7 @@ describe('responsive modals', () => {
 describe('responsive markup', () => {
   const questionProps = {
     selectedOptionId: null,
+    justification: '',
     currentQuestionIndex: 5,
     totalQuestions: preguntas.length,
     progress: 60,

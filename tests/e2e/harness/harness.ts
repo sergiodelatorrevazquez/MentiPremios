@@ -30,6 +30,9 @@ function submissionFrom(input: SubmitSurveyRequest): SurveySubmission {
   return {
     invitationId: input.invitationId,
     answers: { ...input.answers } as SurveySubmission['answers'],
+    justifications: Object.fromEntries(
+      preguntas.map((question) => [question.id, input.justifications?.[question.id] ?? '']),
+    ) as SurveySubmission['justifications'],
   };
 }
 

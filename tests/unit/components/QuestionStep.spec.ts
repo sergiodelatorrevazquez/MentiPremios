@@ -9,6 +9,7 @@ const TOTAL = preguntas.length;
 function mountQuestionStep(props: Partial<{
   question: Pregunta;
   selectedOptionId: OptionId | null;
+  justification: string;
   currentQuestionIndex: number;
   totalQuestions: number;
   progress: number;
@@ -21,6 +22,7 @@ function mountQuestionStep(props: Partial<{
     props: {
       question: preguntas[0],
       selectedOptionId: null,
+      justification: '',
       currentQuestionIndex: 0,
       totalQuestions: TOTAL,
       progress: 10,
@@ -80,6 +82,19 @@ describe('QuestionStep', () => {
       expect(wrapper.text()).toContain('Pregunta 4 de 10');
       expect(wrapper.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('40');
       expect(wrapper.find('.progress-bar-fill').attributes('style')).toContain('40%');
+    });
+
+    it('muestra la justificación entre las opciones y los botones de navegación', () => {
+      const wrapper = mountQuestionStep({ justification: 'Porque sí.' });
+      const justification = wrapper.find('textarea');
+
+      expect(justification.element.value).toBe('Porque sí.');
+      expect(justification.attributes('required')).toBeDefined();
+      expect(justification.attributes('aria-required')).toBe('true');
+      expect(wrapper.find('label[for="justification-tonto"]').text()).toContain('obligatoria');
+      expect(wrapper.find('.justification-field').element.compareDocumentPosition(
+        wrapper.find('.footer').element,
+      ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('no precarga el vídeo antes de que el usuario lo abra', () => {
@@ -145,6 +160,14 @@ describe('QuestionStep', () => {
   });
 
   describe('eventos emitidos', () => {
+    it('emite el texto de la justificación al editarla', async () => {
+      const wrapper = mountQuestionStep();
+
+      await wrapper.find('textarea').setValue('Porque sí.');
+
+      expect(wrapper.emitted('update:justification')).toEqual([['Porque sí.']]);
+    });
+
     it('emite select-option con el identificador de la opción pulsada', async () => {
       const wrapper = mountQuestionStep();
 

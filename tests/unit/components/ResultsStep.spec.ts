@@ -2,7 +2,11 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { preguntas } from '../../../src/features/survey/domain/questions';
 import { calcularResultadoEncuesta } from '../../../src/features/results/domain/results.rules';
-import type { ResumenVotos, ResultadoEncuesta } from '../../../src/features/results/domain/results.types';
+import type {
+  JustificacionesPorPregunta,
+  ResumenVotos,
+  ResultadoEncuesta,
+} from '../../../src/features/results/domain/results.types';
 import ResultsStep from '../../../src/features/results/presentation/ResultsStep.vue';
 
 /**
@@ -15,13 +19,20 @@ const PieChartCardStub = {
   template: '<div class="chart-stub" :data-pregunta="resultado.pregunta.id" />',
 };
 
-function gala(resumen: ResumenVotos): ResultadoEncuesta {
-  return calcularResultadoEncuesta(preguntas, resumen);
+function gala(
+  resumen: ResumenVotos,
+  justificaciones: JustificacionesPorPregunta = {},
+): ResultadoEncuesta {
+  return calcularResultadoEncuesta(preguntas, resumen, justificaciones);
 }
 
-function montar(resumen: ResumenVotos, props: Partial<{ error: string | null; isLoading: boolean }> = {}) {
+function montar(
+  resumen: ResumenVotos,
+  props: Partial<{ error: string | null; isLoading: boolean }> = {},
+  justificaciones: JustificacionesPorPregunta = {},
+) {
   return mount(ResultsStep, {
-    props: { resultado: gala(resumen), error: null, isLoading: false, ...props },
+    props: { resultado: gala(resumen, justificaciones), error: null, isLoading: false, ...props },
     global: { stubs: { PieChartCard: PieChartCardStub } },
   });
 }
@@ -31,6 +42,23 @@ describe('la pantalla de la gala', () => {
     const wrapper = montar({ 'tonto-1': 2, 'tonto-2': 1 });
 
     expect(wrapper.findAll('.chart-stub')).toHaveLength(preguntas.length);
+  });
+
+  it('muestra todas las justificaciones debajo de la pregunta correspondiente', () => {
+    const justificaciones = [
+      'Por su sentido del humor.',
+      'Porque siempre llega tarde.',
+    ];
+    const wrapper = montar(
+      { 'tonto-1': 2 },
+      {},
+      { tonto: justificaciones },
+    );
+    const firstChart = wrapper.findAll('.chart-result')[0]!;
+
+    expect(firstChart.find('.chart-stub').exists()).toBe(true);
+    expect(firstChart.findAll('.justifications-list li').map((item) => item.text()))
+      .toEqual(justificaciones);
   });
 
   it('dice cuántas personas han votado, en singular y en plural', () => {

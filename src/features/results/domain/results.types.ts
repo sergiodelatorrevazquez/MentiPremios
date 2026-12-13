@@ -1,4 +1,4 @@
-import type { Opcion, Pregunta } from '../../survey/domain/survey.types';
+import type { Opcion, Pregunta, QuestionId } from '../../survey/domain/survey.types';
 
 /**
  * Contadores acumulados de la encuesta, tal y como viven en Firestore.
@@ -12,6 +12,13 @@ import type { Opcion, Pregunta } from '../../survey/domain/survey.types';
  * identificador lo fija el test de dominio.
  */
 export type ResumenVotos = Readonly<Record<string, number>>;
+
+export type JustificacionesPorPregunta = Readonly<Partial<Record<QuestionId, readonly string[]>>>;
+
+export interface ResumenResultados {
+  votos: ResumenVotos;
+  justificaciones: JustificacionesPorPregunta;
+}
 
 /** Contadores de una pregunta, con los votos que no están en el catálogo a cero. */
 export type VotosPregunta = Readonly<Record<string, number>>;
@@ -41,4 +48,5 @@ export interface ResultadoEncuesta {
   /** Personas que han completado la encuesta entera. */
   total: number;
   resultados: ResultadoPregunta[];
+  justificaciones: JustificacionesPorPregunta;
 }

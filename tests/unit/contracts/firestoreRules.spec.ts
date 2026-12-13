@@ -56,7 +56,7 @@ describe('reglas que protegen las palabras secretas', () => {
     expect(codes).toMatch(/request\.resource\.data\.voted == true/);
   });
 
-  it('acota el cambio a `voted` y a los campos de las preguntas', () => {
+  it('acota el cambio a `voted`, los campos de las preguntas y las justificaciones', () => {
     // `diff` acota el cambio a esa lista, así que no se pueden escribir campos
     // inventados ni devolver una invitación a sin votar.
     expect(block('codes/{invitationId}')).toMatch(/affectedKeys\(\)\.hasOnly\(\[/);
@@ -70,7 +70,21 @@ describe('reglas que protegen las palabras secretas', () => {
 
     const permitidos = (lista ?? '').match(/'([^']+)'/g)?.map((c) => c.slice(1, -1)) ?? [];
 
-    expect(permitidos).toEqual(['voted', ...Object.values(QUESTION_IDS)]);
+    expect(permitidos).toEqual(['voted', ...Object.values(QUESTION_IDS), 'justifications']);
+  });
+
+  it('valida que las justificaciones sean un mapa de texto por pregunta', () => {
+    const codes = block('codes/{invitationId}');
+
+    expect(codes).toContain('request.resource.data.justifications is map');
+    expect(codes).toContain('request.resource.data.justifications.keys().hasOnly([');
+    expect(codes).toContain('request.resource.data.justifications.keys().hasAll([');
+    for (const questionId of Object.values(QUESTION_IDS)) {
+      expect(codes).toContain(`request.resource.data.justifications.get('${questionId}', '') is string`);
+      expect(codes).toContain(
+        `request.resource.data.justifications.get('${questionId}', '').matches('.*\\\\S.*')`,
+      );
+    }
   });
 });
 
@@ -116,26 +130,33 @@ describe('los totales de la gala', () => {
     expect(block('votes/{voteId}')).toMatch(/allow create, delete:\s*if false/);
   });
 
-  it('exige que cada voto toque una sola opción por pregunta', () => {
-    // Diez contadores, uno por pregunta: es lo que produce una encuesta
-    // validada. Sin esto, un cliente podría sumar su voto solo a las preguntas
-    // que le convienen y dejar el resto sin contar.
+  it('exige que cada voto toque una opción por pregunta y las justificaciones', () => {
+    // Los contadores y listas se actualizan juntos con cada encuesta completa.
     const resumen = block('votes/{voteId}');
 
     expect(resumen).toMatch(/let changedKeys = changed\(\);/);
     expect(resumen).toMatch(/changedKeys\.size\(\) == \d+/);
-    expect(Number(/changedKeys\.size\(\) == (\d+)/.exec(resumen)?.[1])).toBe(preguntas.length);
+    expect(Number(/changedKeys\.size\(\) == (\d+)/.exec(resumen)?.[1])).toBe(preguntas.length + 1);
   });
 
-  it('la lista blanca de contadores coincide con las opciones del catálogo', () => {
-    // Si se añade una opción y no se añade aquí, su voto se guardaría en el
-    // cliente y lo rechazaría la regla. Este test es el que avisa.
+  it('la lista blanca coincide con las opciones y el mapa agregado', () => {
     const [, lista] = block('votes/{voteId}')
       .match(/changedKeys\.hasOnly\(\[([\s\S]*?)\]\)/) ?? [];
 
     const permitidos = (lista ?? '').match(/'([^']+)'/g)?.map((c) => c.slice(1, -1)) ?? [];
 
-    expect(permitidos).toEqual(opciones);
+    expect(permitidos).toEqual([...opciones, 'justifications']);
+  });
+
+  it('valida una lista acumulada y texto no vacío por pregunta', () => {
+    const resumen = block('votes/{voteId}');
+
+    expect(resumen).toContain('function isJustificationListValid(questionId)');
+    expect(resumen).toContain('current.size() == previous.size() + 1');
+    expect(resumen).toContain('current.hasAll(previous)');
+    for (const pregunta of preguntas) {
+      expect(resumen).toContain(`isJustificationListValid('${pregunta.id}')`);
+    }
   });
 
   it('cada pregunta tiene su propia lista, y son las opciones de esa pregunta', () => {

@@ -1,6 +1,6 @@
 import type { Pregunta } from '../../survey/domain/survey.types';
 import { calcularResultadoEncuesta } from '../domain/results.rules';
-import type { ResumenVotos, ResultadoEncuesta } from '../domain/results.types';
+import type { ResumenResultados, ResumenVotos, ResultadoEncuesta } from '../domain/results.types';
 import { PersistenceError } from './errors';
 
 /**
@@ -12,7 +12,7 @@ export interface ResultsStore {
   /** `true` si la invitación es de organización y ya se ha usado para votar. */
   canAccessResults(id: string): Promise<boolean>;
   /** Contadores acumulados, o `null` si todavía no ha votado nadie. */
-  findSummary(): Promise<ResumenVotos | null>;
+  findSummary(): Promise<ResumenResultados | null>;
 }
 
 export interface GetResultsInput {
@@ -40,7 +40,7 @@ export async function getResults(
 
   if (!codigo) return null;
 
-  let resumen: ResumenVotos | null;
+  let resumen: ResumenResultados | null;
 
   try {
     if (!(await store.canAccessResults(codigo))) return null;
@@ -50,9 +50,9 @@ export async function getResults(
     throw new PersistenceError('results-unreadable', 'results-unreadable', { cause: error });
   }
 
-  if (!resumen || contarContadores(resumen) === 0) return null;
+  if (!resumen || contarContadores(resumen.votos) === 0) return null;
 
-  return calcularResultadoEncuesta(input.questions, resumen);
+  return calcularResultadoEncuesta(input.questions, resumen.votos, resumen.justificaciones);
 }
 
 /** Cuánta gente ha completado la encuesta, según los contadores guardados. */

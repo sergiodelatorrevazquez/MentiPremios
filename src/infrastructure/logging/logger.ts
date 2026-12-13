@@ -41,6 +41,8 @@ const REDACTED_KEYS = new Set([
   'email',
   'answers',
   'respuestas',
+  'justifications',
+  'justificacion',
   'palabrasclave',
   'premiorespuesta',
   'codigo',

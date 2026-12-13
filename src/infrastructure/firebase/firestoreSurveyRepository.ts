@@ -6,7 +6,11 @@ import {
   type Firestore,
   type Transaction,
 } from 'firebase/firestore';
-import type { CodigoInvitacion } from '../../features/survey/domain/survey.types';
+import {
+  QUESTION_IDS,
+  type CodigoInvitacion,
+  type QuestionId,
+} from '../../features/survey/domain/survey.types';
 
 const INVITATIONS_COLLECTION = 'codes';
 const VOTES_COLLECTION = 'votes';
@@ -22,6 +26,7 @@ export type StoredInvitation = CodigoInvitacion & { id: string };
 export interface SurveyResponseRecord {
   invitationId: string;
   answers: Readonly<Record<string, string>>;
+  justifications: Readonly<Record<string, string>>;
 }
 
 /**
@@ -67,7 +72,8 @@ function nextCount(current: unknown): number {
  *
  * Hay una colección de personas, `codes`, con un documento por invitado cuyo
  * identificador es la palabra secreta, y un documento de totales,
- * `votes/actual`, con un contador por opción.
+ * `votes/actual`, con contadores por opción y justificaciones agregadas por
+ * pregunta.
  *
  * La protección de las palabras secretas no está aquí, está en
  * `firestore.rules`: un documento se puede leer solo por identificador (`get`),
@@ -75,9 +81,8 @@ function nextCount(current: unknown): number {
  * reglas permiten estas operaciones y nada más, y por eso este repositorio
  * nunca usa consultas: solo `getDoc` y transacciones.
  *
- * El documento de resumen no dice nada de nadie, solo cuánto suma cada opción,
- * y por eso su lectura no necesita la protección que sí necesitan las
- * invitaciones.
+ * El documento de resumen es legible por cualquier cliente. Sus justificaciones
+ * también quedan expuestas, aunque la interfaz solo las muestra en la gala.
  */
 export class FirestoreSurveyRepository implements SurveyStore {
   constructor(private readonly db: Firestore) {}
@@ -109,16 +114,20 @@ export class FirestoreSurveyRepository implements SurveyStore {
       if (!invitation) return 'not-found';
       if (invitation.voted) return 'already-used';
 
-      // Un único `update`: en el documento de la persona se pasa `voted` a
-      // true y se escribe un campo por pregunta. No hay una segunda escritura
-      // ni un documento aparte, así que no puede quedar medio guardado.
-      transaction.update(invitationRef, { voted: true, ...response.answers });
+      // Un único `update` marca `voted` y escribe respuestas y justificaciones
+      // en el mismo documento, así que no puede quedar medio guardado.
+      transaction.update(invitationRef, {
+        voted: true,
+        ...response.answers,
+        justifications: response.justifications,
+      });
 
       this.applyAnswerCounts(
         transaction,
         summaryRef,
         summarySnapshot.data() ?? {},
         response.answers,
+        response.justifications,
       );
 
       return 'saved';
@@ -143,6 +152,7 @@ export class FirestoreSurveyRepository implements SurveyStore {
     summaryRef: DocumentReference,
     resumen: Readonly<Record<string, unknown>>,
     answers: Readonly<Record<string, string>>,
+    justifications: Readonly<Record<string, string>>,
   ): void {
     const contadores: Record<string, number> = {};
 
@@ -150,9 +160,62 @@ export class FirestoreSurveyRepository implements SurveyStore {
       contadores[opcionId] = nextCount(resumen[opcionId]);
     }
 
+    const justificationsByQuestion = appendJustifications(resumen, justifications);
+
     // El documento de resumen lo crea el organizador en la consola, una sola
     // vez. Si faltara, la transacción falla entera y el voto tampoco se guarda:
     // volver a intentarlo es seguro porque la invitación sigue sin votar.
-    transaction.update(summaryRef, contadores);
+    transaction.update(summaryRef, {
+      ...contadores,
+      justifications: justificationsByQuestion,
+    });
   }
+}
+
+function appendJustifications(
+  summary: Readonly<Record<string, unknown>>,
+  newJustifications: Readonly<Record<string, string>>,
+): Record<QuestionId, string[]> {
+  const storedJustifications = summary.justifications;
+  let previous: Record<string, unknown> = {};
+  const questionIds: readonly QuestionId[] = Object.values(QUESTION_IDS);
+
+  if (storedJustifications !== undefined) {
+    if (
+      typeof storedJustifications !== 'object'
+      || storedJustifications === null
+      || Array.isArray(storedJustifications)
+    ) {
+      throw new Error('Invalid justifications stored in vote summary.');
+    }
+
+    previous = storedJustifications as Record<string, unknown>;
+
+    if (
+      Object.keys(previous).length !== questionIds.length
+      || questionIds.some((questionId) => !Object.prototype.hasOwnProperty.call(previous, questionId))
+    ) {
+      throw new Error('Invalid questions stored in vote summary.');
+    }
+  }
+
+  const next = {} as Record<QuestionId, string[]>;
+  for (const questionId of questionIds) {
+    const existing = storedJustifications === undefined ? [] : previous[questionId];
+    const justification = newJustifications[questionId];
+
+    if (
+      !Array.isArray(existing)
+      || !existing.every((entry) => typeof entry === 'string' && entry.trim().length > 0)
+    ) {
+      throw new Error(`Invalid stored justifications for question ${questionId}.`);
+    }
+    if (typeof justification !== 'string' || justification.trim().length === 0) {
+      throw new Error(`Missing justification for question ${questionId}.`);
+    }
+
+    next[questionId] = [...existing, justification];
+  }
+
+  return next;
 }

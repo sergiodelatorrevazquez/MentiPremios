@@ -4,6 +4,7 @@ import type { Multimedia, OptionId, Pregunta } from '../domain/survey.types';
 const props = defineProps<{
   question: Pregunta;
   selectedOptionId: OptionId | null;
+  justification: string;
   currentQuestionIndex: number;
   totalQuestions: number;
   progress: number;
@@ -15,6 +16,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (event: 'select-option', optionId: OptionId): void;
+  (event: 'update:justification', justification: string): void;
   (event: 'long-press-start', multimedia: Multimedia): void;
   (event: 'long-press-end'): void;
   (event: 'go-back'): void;
@@ -135,6 +137,24 @@ function onGoBack() {
       No hay opciones disponibles para esta pregunta.
     </div>
 
+    <div class="justification-field">
+      <label
+        class="field-label"
+        :for="'justification-' + props.question.id"
+      >
+        Justificación (obligatoria)
+      </label>
+      <textarea
+        :id="'justification-' + props.question.id"
+        class="field-textarea"
+        :value="props.justification"
+        required
+        aria-required="true"
+        rows="3"
+        @input="emit('update:justification', ($event.target as HTMLTextAreaElement).value)"
+      />
+    </div>
+
     <div class="footer">
       <div class="footer-actions">
         <button
@@ -197,6 +217,10 @@ function onGoBack() {
   display: grid;
   gap: 12px;
   margin-top: 24px;
+}
+
+.justification-field {
+  margin-top: 20px;
 }
 
 .options-grid--4,

@@ -51,11 +51,41 @@ const empates = computed(() => props.resultado.resultados.filter((item) => item.
       class="charts-grid"
       :aria-busy="props.isLoading"
     >
-      <PieChartCard
+      <div
         v-for="item in props.resultado.resultados"
         :key="item.pregunta.id"
-        :resultado="item"
-      />
+        class="chart-result"
+      >
+        <PieChartCard :resultado="item" />
+        <section
+          class="justifications"
+          :aria-labelledby="'justifications-' + item.pregunta.id"
+        >
+          <h4
+            :id="'justifications-' + item.pregunta.id"
+            class="justifications-title"
+          >
+            Justificaciones
+          </h4>
+          <ul
+            v-if="props.resultado.justificaciones[item.pregunta.id]?.length"
+            class="justifications-list"
+          >
+            <li
+              v-for="(justificacion, index) in props.resultado.justificaciones[item.pregunta.id]"
+              :key="index"
+            >
+              {{ justificacion }}
+            </li>
+          </ul>
+          <p
+            v-else
+            class="justifications-empty"
+          >
+            Aún no hay justificaciones registradas.
+          </p>
+        </section>
+      </div>
     </div>
 
     <div class="footer">
@@ -125,6 +155,46 @@ const empates = computed(() => props.resultado.resultados.filter((item) => item.
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
+}
+
+.chart-result {
+  min-width: 0;
+}
+
+.justifications {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid rgba(11, 61, 11, 0.16);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.justifications-title {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.justifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.justifications-list li {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(11, 61, 11, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.justifications-empty {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
 }
 
 .footer {

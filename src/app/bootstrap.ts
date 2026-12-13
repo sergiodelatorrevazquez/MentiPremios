@@ -65,10 +65,12 @@ export function createAppServices(db: Firestore): AppServices {
         invitationId: input.invitationId,
         questions: input.questions,
         answers: input.answers,
+        justifications: input.justifications,
         persist: async (toSave) => {
           outcome = await store.saveSurvey({
             invitationId: toSave.invitationId,
             answers: toSave.answers,
+            justifications: toSave.justifications,
           });
         },
       });

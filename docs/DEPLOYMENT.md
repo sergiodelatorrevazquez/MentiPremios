@@ -40,8 +40,8 @@ codes/pitufo {
 
 Se puede hacer a mano en la consola de Firebase (14 documentos), o de una vez
 desde la consola de administración de GCP > Firestore, o con la API de Firestore.
-Lo importante es que **no quede ningún campo de pregunta ni `voted: true` de la
-galería anterior**, porque el cliente nunca borra nada.
+Lo importante es que **no quede ningún campo de pregunta, `justifications` ni
+`voted: true` de la galería anterior**, porque el cliente nunca borra nada.
 
 Palabras nuevas para una nueva edición: generarlas con entropía suficiente y
 entregarlas por privado. Reutilizar las de la edición anterior permite a quien
@@ -65,11 +65,18 @@ hasta comprobar que la galería lee los datos nuevos. Si preparas una edición
 nueva, crea `votes/actual` vacío y continúa con el reinicio de contadores de
 abajo.
 
+Al votar, la aplicación añade a `votes/actual` el mapa `justifications`, con
+una lista por pregunta. Las justificaciones guardadas antes del despliegue en
+los documentos `codes/{id}` **no se incorporan automáticamente** a esas listas;
+las reglas no permiten enumerar esa colección. Si necesitas conservarlas en la
+galería, tendrás que agregarlas manualmente desde la consola antes de empezar a
+recibir votos nuevos.
+
 Y hay que **dejar los contadores a cero** de la gala anterior, no solo vaciar
 `voted`. El documento de totales no se reinicia solo: si se queda con los
-números de la edición pasada, la galería los sumará y anunciará como ganador
-quien ya ganó la otra vez. Lo más limpio es borrarlo y volver a crearlo vacío
-desde la consola.
+números o justificaciones de la edición pasada, la galería los sumará y
+anunciará como ganador quien ya ganó la otra vez. Lo más limpio es borrarlo y
+volver a crearlo vacío desde la consola.
 
 Si falta, **el primer voto de la gala falla entero**: el contador y la respuesta
 se escriben en la misma transacción, así que si el documento no existe no se
@@ -78,7 +85,8 @@ con «su palabra ya está usada», y lo que hay que hacer es borrar el `voted: t
 de esa invitación y dejar que vuelva a votar.
 
 Para comprobar que está bien, basta con enviar un voto de prueba y mirar que en
-el documento aparecen los diez contadores con un `1`.
+el documento aparecen los diez contadores con un `1` y una justificación en
+cada lista.
 
 ## Marcar la palabra del organizador
 
@@ -98,9 +106,9 @@ tartas en lugar del cuestionario.
 
 ## Ver quién ha votado
 
-La consola de Firebase muestra la colección entera, el `voted` de cada quien y
-las respuestas ya guardadas: opera con permisos de administrador y no le afectan
-`firestore.rules`. Está pensado para montar la galería. Ver
+La consola de Firebase muestra la colección entera, el `voted` de cada quien,
+las respuestas y sus justificaciones: opera con permisos de administrador y no
+le afectan `firestore.rules`. Está pensado para montar la galería. Ver
 [SECURITY.md](SECURITY.md).
 
 Para un volcado a texto, la misma consola permite exportar la colección.

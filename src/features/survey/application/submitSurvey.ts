@@ -9,6 +9,7 @@ export interface SubmitSurveyInput {
   invitationId: string;
   questions: readonly Pregunta[];
   answers: Readonly<Record<string, string | undefined>>;
+  justifications: Readonly<Record<string, string | undefined>>;
   persist: (submission: SurveySubmission) => Promise<void> | void;
 }
 
@@ -16,11 +17,16 @@ export async function submitSurvey({
   invitationId,
   questions,
   answers,
+  justifications,
   persist,
 }: SubmitSurveyInput): Promise<SurveySubmission> {
   const surveyValidation = validateSurveyAnswers(questions, answers);
+  const justificationValidation = questions.every((question) => {
+    const justification = justifications[question.id];
+    return typeof justification === 'string' && justification.trim().length > 0;
+  });
 
-  if (!surveyValidation.valid) {
+  if (!surveyValidation.valid || !justificationValidation) {
     throw new InvalidSubmissionError('invalid-submission', 'invalid-submission');
   }
 
@@ -29,6 +35,9 @@ export async function submitSurvey({
     answers: Object.fromEntries(
       questions.map((question) => [question.id, answers[question.id] as string]),
     ) as SurveySubmission['answers'],
+    justifications: Object.fromEntries(
+      questions.map((question) => [question.id, justifications[question.id] ?? '']),
+    ) as SurveySubmission['justifications'],
   };
 
   try {

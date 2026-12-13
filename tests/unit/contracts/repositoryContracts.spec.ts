@@ -70,9 +70,10 @@ describe('adaptador de la encuesta', () => {
   });
 
   it('escribe los votes en el propio documento de la persona', () => {
-    // Solo hay una colección: un `update` con `voted` y las respuestas, sin
+    // Solo hay una colección: un `update` con `voted`, respuestas y justificaciones, sin
     // documento aparte y sin una segunda escritura que pueda quedar a medias.
-    expect(repositorySource).toContain('transaction.update(invitationRef, { voted: true, ...response.answers })');
+    expect(repositorySource).toContain('transaction.update(invitationRef, {');
+    expect(repositorySource).toContain('justifications: response.justifications');
     expect(repositorySource).not.toMatch(/\btransaction\.set\b/);
     expect(repositorySource).not.toMatch(/\bserverTimestamp\b/);
   });
@@ -122,9 +123,9 @@ describe('adaptador de la encuesta', () => {
     expect(repositorySource).toContain('return actual + 1;');
   });
 
-  it('no guarda ningún dato de la persona más allá de sus respuestas', () => {
-    // Ni nombre, ni hora, ni versión: el documento solo lleva `voted` y las
-    // respuestas. La persona la identifica el identificador del documento.
+  it('no guarda ningún dato de la persona más allá de respuestas y justificaciones', () => {
+    // Ni nombre, ni hora, ni versión: el documento solo lleva `voted`,
+    // respuestas y justificaciones. La persona la identifica el id.
     expect(repositorySource).not.toContain('participantName');
     expect(repositorySource).not.toMatch(/createdAt|submittedAt|schemaVersion/);
     expect(repositorySource).not.toMatch(/nombre\s*[:?]/);
@@ -163,9 +164,9 @@ describe('adaptador de los resultados', () => {
 
   it('descarta los contadores que no son un número positivo', () => {
     // Un valor raro no puede convertirse en un `NaN` pintado en la tarta.
-    expect(resultsRepositorySource).toMatch(/typeof votos !== 'number'/);
-    expect(resultsRepositorySource).toMatch(/!Number\.isFinite\(votos\)/);
-    expect(resultsRepositorySource).toMatch(/votos <= 0/);
+    expect(resultsRepositorySource).toMatch(/typeof cantidad !== 'number'/);
+    expect(resultsRepositorySource).toMatch(/!Number\.isFinite\(cantidad\)/);
+    expect(resultsRepositorySource).toMatch(/cantidad <= 0/);
   });
 });
 

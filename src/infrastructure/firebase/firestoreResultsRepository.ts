@@ -1,5 +1,9 @@
 import { doc, getDoc, type Firestore } from 'firebase/firestore';
-import type { ResumenVotos } from '../../features/results/domain/results.types';
+import type {
+  JustificacionesPorPregunta,
+  ResumenResultados,
+} from '../../features/results/domain/results.types';
+import { QUESTION_IDS, type QuestionId } from '../../features/survey/domain/survey.types';
 
 const INVITATIONS_COLLECTION = 'codes';
 const VOTES_COLLECTION = 'votes';
@@ -9,10 +13,9 @@ const VOTED_FIELD = 'voted';
 
 /**
  * Lectura de los datos de la gala. Solo `get`: ni una consulta, ni un `list`.
- * El documento de totales tiene identificador fijo y está en el bundle, así que
- * no hay nada que proteger en el camino, y los contadores no identifican a
- * nadie. La invitación sí se lee por identificador, igual que en el login, y sin
- * ella no se puede saber si la palabra es la de quien organiza los premios.
+ * El documento de resultados tiene identificador fijo. Sus datos se leen en la
+ * vista de la gala; la invitación sí se lee por identificador, igual que en el
+ * login, para comprobar que la palabra es la de quien organiza los premios.
  */
 export class FirestoreResultsRepository {
   constructor(private readonly db: Firestore) {}
@@ -31,7 +34,7 @@ export class FirestoreResultsRepository {
   }
 
   /** Contadores guardados, o `null` si el documento todavía no tiene nada. */
-  async findSummary(): Promise<ResumenVotos | null> {
+  async findSummary(): Promise<ResumenResultados | null> {
     const snapshot = await getDoc(doc(this.db, VOTES_COLLECTION, VOTES_DOCUMENT));
     if (!snapshot.exists()) return null;
 
@@ -44,16 +47,55 @@ export class FirestoreResultsRepository {
  * solo lo escriben los votos válidos, pero un valor raro no debe convertirse en
  * un `NaN` pintado en la tarta.
  */
-function parseSummary(data: unknown): ResumenVotos | null {
+function parseSummary(data: unknown): ResumenResultados | null {
   if (typeof data !== 'object' || data === null) return null;
 
-  const resumen: Record<string, number> = {};
+  const record = data as Record<string, unknown>;
+  const votos: Record<string, number> = {};
 
-  for (const [opcionId, votos] of Object.entries(data as Record<string, unknown>)) {
-    if (typeof votos !== 'number' || !Number.isFinite(votos) || votos <= 0) continue;
+  for (const [opcionId, cantidad] of Object.entries(record)) {
+    if (opcionId === 'justifications') continue;
+    if (typeof cantidad !== 'number' || !Number.isFinite(cantidad) || cantidad <= 0) continue;
 
-    resumen[opcionId] = Math.floor(votos);
+    votos[opcionId] = Math.floor(cantidad);
   }
 
-  return Object.keys(resumen).length > 0 ? resumen : null;
+  if (Object.keys(votos).length === 0) return null;
+
+  return {
+    votos,
+    justificaciones: parseJustifications(record.justifications),
+  };
+}
+
+function parseJustifications(value: unknown): JustificacionesPorPregunta {
+  if (value === undefined) return {};
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('Invalid justifications summary.');
+  }
+
+  const stored = value as Record<string, unknown>;
+  const justificaciones: Partial<Record<QuestionId, readonly string[]>> = {};
+  const questionIds: readonly QuestionId[] = Object.values(QUESTION_IDS);
+
+  if (
+    Object.keys(stored).length !== questionIds.length
+    || questionIds.some((questionId) => !Object.prototype.hasOwnProperty.call(stored, questionId))
+  ) {
+    throw new Error('Invalid question in justifications summary.');
+  }
+
+  for (const questionId of questionIds) {
+    const entries = stored[questionId];
+    if (
+      !Array.isArray(entries)
+      || !entries.every((entry) => typeof entry === 'string' && entry.trim().length > 0)
+    ) {
+      throw new Error(`Invalid justifications for question ${questionId}.`);
+    }
+
+    justificaciones[questionId] = entries;
+  }
+
+  return justificaciones;
 }

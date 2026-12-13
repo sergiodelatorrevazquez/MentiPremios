@@ -149,7 +149,7 @@ describe('App - Questions', () => {
     expect(opciones[0].classes()).toContain('option-card--selected');
   });
 
-  it('habilita el botón de siguiente cuando hay opción seleccionada', async () => {
+  it('solo habilita el botón de siguiente con opción y justificación', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
@@ -160,15 +160,27 @@ describe('App - Questions', () => {
     await opciones[0].trigger('click');
     await wrapper.vm.$nextTick();
 
+    expect(button.attributes('disabled')).toBeDefined();
+    await wrapper.find('textarea').setValue('   ');
+    expect(button.attributes('disabled')).toBeDefined();
+
+    await wrapper.find('textarea').setValue('Una razón válida.');
+    await wrapper.vm.$nextTick();
     expect(button.attributes('disabled')).toBeUndefined();
   });
 
-  it('pasa a la siguiente pregunta al hacer click en siguiente', async () => {
+  it('no pasa a la siguiente pregunta si falta la justificación', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
     const opciones = wrapper.findAll('.option-card');
     await opciones[0].trigger('click');
+    await wrapper.find('button.button-primary').trigger('click');
+    await wrapper.vm.$nextTick();
+
+    expect(wrapper.find('.progress-bar').text()).toContain('1');
+
+    await wrapper.find('textarea').setValue('Porque destaca en el grupo.');
     await wrapper.find('button.button-primary').trigger('click');
     await wrapper.vm.$nextTick();
 
@@ -194,8 +206,7 @@ describe('App - Questions', () => {
     expect(elegidas[2].classes()).toContain('option-card--selected');
     expect(elegidas[0].classes()).not.toContain('option-card--selected');
 
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
     expect(wrapper.find('.progress-bar').text()).toContain('2');
 
     await wrapper.find('button.button-secondary').trigger('click');
@@ -213,14 +224,13 @@ describe('App - Questions', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
+    await wrapper.find('textarea').setValue('Siempre llega tarde.');
     await wrapper.findAll('.option-card')[1].trigger('click');
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
 
     await wrapper.find('button.button-secondary').trigger('click');
     await wrapper.vm.$nextTick();
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
 
     // Al volver a avanzar se llega a la segunda pregunta y la primera sigue guardada,
     // lo que se comprueba en el envío completo de más abajo.
@@ -231,12 +241,11 @@ describe('App - Questions', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
+    await wrapper.find('textarea').setValue('Siempre llega tarde.');
     await wrapper.findAll('.option-card')[1].trigger('click');
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
     await wrapper.findAll('.option-card')[3].trigger('click');
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
     expect(wrapper.find('.progress-bar').text()).toContain('3');
 
     await wrapper.find('button.button-secondary').trigger('click');
@@ -248,12 +257,12 @@ describe('App - Questions', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find('.progress-bar').text()).toContain('1');
     expect(wrapper.findAll('.option-card')[1].classes()).toContain('option-card--selected');
+    expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Siempre llega tarde.');
 
     // Las dos respuestas previas siguen ahí: el envío final las lleva.
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
   });
 
@@ -262,8 +271,8 @@ describe('App - Questions', () => {
     await loginAndStart(wrapper);
 
     await wrapper.findAll('.option-card')[0].trigger('click');
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await wrapper.find('textarea').setValue('Una justificación.');
+    await continuarPregunta(wrapper);
     await wrapper.find('button.button-secondary').trigger('click');
     await wrapper.vm.$nextTick();
 
@@ -272,32 +281,32 @@ describe('App - Questions', () => {
     expect(wrapper.findAll('.option-card')[2].classes()).toContain('option-card--selected');
 
     // Se avanza solo una vez para no volver a elegir la primera opción de la pregunta 1.
-    await wrapper.find('button.button-primary').trigger('click');
-    await wrapper.vm.$nextTick();
+    await continuarPregunta(wrapper);
 
     for (let index = 1; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(vi.mocked(mockAppServices.submitSurvey).mock.calls[0][0].answers.tonto).toBe('tonto-3');
   });
 
-  it('envía exactamente el payload con invitación, nombre y respuestas', async () => {
+  it('envía exactamente el payload con invitación, respuestas y justificaciones', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
     for (let questionIndex = 0; questionIndex < 10; questionIndex++) {
+      if (questionIndex === 0) {
+        await wrapper.find('textarea').setValue('Porque siempre llega tarde.');
+      }
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     // toHaveBeenCalledWith sin objectContaining: si aparece un campo extra,
     // la comparación falla. El formato en memoria incluye `questions` porque
     // submitSurvey necesita el catálogo para validar; lo que se guarda queda
-    // reducido a { invitationId, answers }, como fijan bootstrap.spec y
+    // reducido a { invitationId, answers, justifications }, como fijan bootstrap.spec y
     // repositoryContracts.spec. El nombre no viaja: lo identifica el id.
     expect(mockAppServices.submitSurvey).toHaveBeenCalledTimes(1);
     expect(mockAppServices.submitSurvey).toHaveBeenCalledWith({
@@ -315,6 +324,18 @@ describe('App - Questions', () => {
         video: 'video-1',
         correa: 'correa-1',
       },
+      justifications: {
+        tonto: 'Porque siempre llega tarde.',
+        casper: 'Justificación para la prueba.',
+        comefeas: 'Justificación para la prueba.',
+        soltero: 'Justificación para la prueba.',
+        anecdota: 'Justificación para la prueba.',
+        meme: 'Justificación para la prueba.',
+        mensaje: 'Justificación para la prueba.',
+        foto: 'Justificación para la prueba.',
+        video: 'Justificación para la prueba.',
+        correa: 'Justificación para la prueba.',
+      },
     });
   });
 
@@ -324,14 +345,13 @@ describe('App - Questions', () => {
 
     for (let questionIndex = 0; questionIndex < 10; questionIndex++) {
       await wrapper.findAll('.option-card')[1].trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     const payload = vi.mocked(mockAppServices.submitSurvey).mock.calls[0][0];
 
     expect(Object.keys(payload).sort())
-      .toEqual(['answers', 'invitationId', 'questions']);
+      .toEqual(['answers', 'invitationId', 'justifications', 'questions']);
     expect(Object.keys(payload.answers)).toHaveLength(10);
     expect(payload.answers).toEqual({
       tonto: 'tonto-2',
@@ -345,6 +365,18 @@ describe('App - Questions', () => {
       video: 'video-2',
       correa: 'correa-2',
     });
+    expect(payload.justifications).toEqual({
+      tonto: 'Justificación para la prueba.',
+      casper: 'Justificación para la prueba.',
+      comefeas: 'Justificación para la prueba.',
+      soltero: 'Justificación para la prueba.',
+      anecdota: 'Justificación para la prueba.',
+      meme: 'Justificación para la prueba.',
+      mensaje: 'Justificación para la prueba.',
+      foto: 'Justificación para la prueba.',
+      video: 'Justificación para la prueba.',
+      correa: 'Justificación para la prueba.',
+    });
   });
 
   it('muestra pantalla de agradecimiento al completar', async () => {
@@ -356,8 +388,7 @@ describe('App - Questions', () => {
 
     for (let i = 0; i < 10; i++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(wrapper.find('.hero-title').text()).toContain('Gracias');
@@ -377,11 +408,11 @@ describe('App - Questions', () => {
 
     for (let questionIndex = 0; questionIndex < 9; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     await wrapper.find('.option-card').trigger('click');
+    await wrapper.find('textarea').setValue('Última justificación.');
     const submitButton = wrapper.find('button.button-primary');
     await submitButton.trigger('click');
     await submitButton.trigger('click');
@@ -404,8 +435,7 @@ describe('App - Questions', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(wrapper.find('.status--error').exists()).toBe(true);
@@ -460,8 +490,7 @@ describe('App - Visor multimedia de respuestas', () => {
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     const multimediaOption = wrapper.find('.option-card');
@@ -484,8 +513,7 @@ describe('App - Visor multimedia de respuestas', () => {
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     const multimediaOption = wrapper.find('.option-card');
@@ -511,8 +539,7 @@ describe('App - Visor multimedia de respuestas', () => {
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     await wrapper.find('.option-card').trigger('mousedown');
@@ -551,8 +578,7 @@ describe('App - métricas', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(metrics.value('submission_succeeded')).toBe(1);
@@ -570,8 +596,7 @@ describe('App - métricas', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
     expect(metrics.value('submission_failed')).toBe(1);
 
@@ -595,8 +620,7 @@ describe('App - métricas', () => {
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(metrics.value('multimedia_failed')).toBe(0);
@@ -617,8 +641,7 @@ describe('App - métricas', () => {
     await loginAndStart(wrapper);
     for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     await wrapper.find('.option-card').trigger('mousedown');
@@ -638,8 +661,7 @@ describe('App - métricas', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(metrics.value('invitation_used')).toBe(0);
@@ -662,8 +684,7 @@ describe('App - errores de red', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
     const mensaje = wrapper.find('.status--error').text();
     consoleError.mockRestore();
@@ -695,8 +716,7 @@ describe('App - errores de red', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(wrapper.find('button.button-primary').text()).toBe('Reintentar envío');
@@ -726,8 +746,7 @@ describe('App - errores de red', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     expect(wrapper.find('.status--success').text()).toMatch(/ya estaban guardadas/i);
@@ -773,8 +792,7 @@ describe('App - logging controlado', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     // El sink del logger se ha sustituido, así que nada debe llegar a la consola.
@@ -793,8 +811,7 @@ describe('App - logging controlado', () => {
 
     for (let index = 0; index < 10; index++) {
       await wrapper.find('.option-card').trigger('click');
-      await wrapper.find('button.button-primary').trigger('click');
-      await wrapper.vm.$nextTick();
+      await continuarPregunta(wrapper);
     }
 
     const registro = entries.find((entry) => entry.message.includes('enviar la encuesta'));
@@ -1023,6 +1040,15 @@ async function loginAndStart(wrapper: any) {
   await input.setValue('test-code');
   await wrapper.find('button.button-primary').trigger('click');
   await wrapper.vm.$nextTick();
+  await wrapper.find('button.button-primary').trigger('click');
+  await wrapper.vm.$nextTick();
+}
+
+async function continuarPregunta(wrapper: any) {
+  const justificacion = wrapper.find('textarea');
+  if (!(justificacion.element as HTMLTextAreaElement).value.trim()) {
+    await justificacion.setValue('Justificación para la prueba.');
+  }
   await wrapper.find('button.button-primary').trigger('click');
   await wrapper.vm.$nextTick();
 }
