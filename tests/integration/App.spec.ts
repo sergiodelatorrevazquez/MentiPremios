@@ -340,6 +340,7 @@ describe('App - Questions', () => {
         anecdota: 'anecdota-1',
         foto: 'foto-1',
         video: 'video-1',
+        audio: 'audio-1',
         personaje: 'personaje-1',
         revolucion: 'revolucion-1',
         casper: 'casper-1',
@@ -353,6 +354,7 @@ describe('App - Questions', () => {
         anecdota: 'Justificación para la prueba.',
         foto: 'Justificación para la prueba.',
         video: 'Justificación para la prueba.',
+        audio: 'Justificación para la prueba.',
         personaje: 'Justificación para la prueba.',
         revolucion: 'Justificación para la prueba.',
         casper: 'Justificación para la prueba.',
@@ -363,7 +365,7 @@ describe('App - Questions', () => {
     });
   });
 
-  it('envía las once respuestas y ningún campo de más', async () => {
+  it('envía las doce respuestas y ningún campo de más', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
@@ -383,6 +385,7 @@ describe('App - Questions', () => {
       anecdota: 'anecdota-2',
       foto: 'foto-2',
       video: 'video-2',
+      audio: 'audio-2',
       personaje: 'personaje-2',
       revolucion: 'revolucion-2',
       casper: 'casper-2',
@@ -396,6 +399,7 @@ describe('App - Questions', () => {
       anecdota: 'Justificación para la prueba.',
       foto: 'Justificación para la prueba.',
       video: 'Justificación para la prueba.',
+      audio: 'Justificación para la prueba.',
       personaje: 'Justificación para la prueba.',
       revolucion: 'Justificación para la prueba.',
       casper: 'Justificación para la prueba.',

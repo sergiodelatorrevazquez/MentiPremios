@@ -8,8 +8,8 @@ const HARNESS = '/tests/e2e/harness/harness.html';
  */
 const LONG_SECRET = 'mariajosefernandezdelavegaysanzdesantamariadelossa';
 const SECRET = 'mentipremios';
-const LAST_QUESTION = 11;
-const GroupQuestion = 7;
+const TOTAL_QUESTIONS = 12;
+const GROUP_QUESTION_NUMBER = 8;
 const MIN_TOUCH_TARGET_PX = 44;
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) <= 640;
@@ -63,13 +63,13 @@ async function selectFirstOption(page: Page) {
 
 async function answerUntil(page: Page, questionNumber: number) {
   await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
-  await expect(page.getByText(`Pregunta 1 de ${LAST_QUESTION}`)).toBeVisible();
+  await expect(page.getByText(`Pregunta 1 de ${TOTAL_QUESTIONS}`)).toBeVisible();
 
   for (let current = 1; current < questionNumber; current += 1) {
     await selectFirstOption(page);
     await page.locator('textarea').fill('Justificación para la prueba.');
     await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
-    await expect(page.getByText(`Pregunta ${current + 1} de ${LAST_QUESTION}`)).toBeVisible();
+    await expect(page.getByText(`Pregunta ${current + 1} de ${TOTAL_QUESTIONS}`)).toBeVisible();
   }
 }
 
@@ -109,7 +109,7 @@ test.describe('responsive layout', () => {
 
   test('a group award with every member stays inside the viewport', async ({ page }) => {
     await login(page);
-    await answerUntil(page, GroupQuestion);
+    await answerUntil(page, GROUP_QUESTION_NUMBER);
 
     await expectNoHorizontalOverflow(page);
     await expect(page.locator('.hero-title')).toHaveText('Revolución del Año');
@@ -132,6 +132,21 @@ test.describe('responsive layout', () => {
       );
       expect(smallest, 'every option stays tappable').toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
     }
+  });
+
+  test('Audio del Año ofrece cuatro reproductores con archivos servidos', async ({ page }) => {
+    await login(page);
+    await answerUntil(page, 6);
+
+    await expect(page.locator('.hero-title')).toHaveText('Audio del Año');
+    const players = page.locator('.option-audio-player');
+    await expect(players).toHaveCount(4);
+    await expect(players.first()).toHaveAttribute('controls', '');
+
+    const source = await players.first().locator('source').getAttribute('src');
+    expect(source).toContain('audio1.ogg');
+    const response = await page.request.get(new URL(source!, page.url()).toString());
+    expect(response.ok()).toBe(true);
   });
 
   test('the photo dialog keeps the close button on screen for a tall image', async ({ page }) => {
@@ -181,7 +196,7 @@ test.describe('responsive layout', () => {
     await login(page, '?scenario=submit-error&delay=1500');
     await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
 
-    for (let current = 1; current < LAST_QUESTION; current += 1) {
+    for (let current = 1; current < TOTAL_QUESTIONS; current += 1) {
       await selectFirstOption(page);
       await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
@@ -204,7 +219,7 @@ test.describe('responsive layout', () => {
     await login(page);
     await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
 
-    for (let current = 1; current < LAST_QUESTION; current += 1) {
+    for (let current = 1; current < TOTAL_QUESTIONS; current += 1) {
       await selectFirstOption(page);
       await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
@@ -231,7 +246,7 @@ test.describe('la gala de premios', () => {
   test('la palabra del organizador abre las tarts sin pasar por la encuesta', async ({ page }) => {
     await openGala(page, '?scenario=results');
 
-    await expect(page.locator('.chart-card')).toHaveCount(LAST_QUESTION);
+    await expect(page.locator('.chart-card')).toHaveCount(TOTAL_QUESTIONS);
     await expect(page.locator('input.field-input')).toHaveCount(0);
   });
 
@@ -264,7 +279,7 @@ test.describe('la gala de premios', () => {
     await openGala(page, '?scenario=results');
 
     await page.getByRole('button', { name: 'Recargar' }).click();
-    await expect(page.locator('.chart-card')).toHaveCount(LAST_QUESTION);
+    await expect(page.locator('.chart-card')).toHaveCount(TOTAL_QUESTIONS);
     await expectNoHorizontalOverflow(page);
 
     await page.getByRole('button', { name: 'Salir de la gala' }).click();

@@ -6,6 +6,7 @@ export const QUESTION_IDS = {
   anecdota: 'anecdota',
   foto: 'foto',
   video: 'video',
+  audio: 'audio',
   personaje: 'personaje',
   revolucion: 'revolucion',
   casper: 'casper',
@@ -18,7 +19,7 @@ export type QuestionId = typeof QUESTION_IDS[keyof typeof QUESTION_IDS];
 export type OptionId = `${QuestionId}-${number}`;
 
 export interface Multimedia {
-  tipo: 'imagen' | 'video';
+  tipo: 'imagen' | 'video' | 'audio';
   src: string;
   alt?: string;
   unavailable?: boolean;
@@ -28,7 +29,15 @@ export interface Multimedia {
 
 export interface MultimediaSource {
   src: string;
-  type: 'video/mp4' | 'video/webm';
+  type:
+    | 'video/mp4'
+    | 'video/webm'
+    | 'audio/mpeg'
+    | 'audio/ogg'
+    | 'audio/wav'
+    | 'audio/mp4'
+    | 'audio/aac'
+    | 'audio/webm';
 }
 
 export interface Opcion {

@@ -206,6 +206,32 @@ describe('multimedia de opciones ganadoras', () => {
     expect(wrapper.findAll('.winner-media-video source').length).toBeGreaterThan(0);
   });
 
+  it('muestra controles de reproducción para el audio ganador', () => {
+    const audioBase = preguntas.find((pregunta) => pregunta.id === 'audio')!;
+    const preguntaConAudio = {
+      ...audioBase,
+      opciones: audioBase.opciones.map((opcion, index) => (index === 0
+        ? {
+          ...opcion,
+          multimedia: {
+            tipo: 'audio' as const,
+            src: '/audio1.mp3',
+            alt: 'Audio 1',
+            unavailable: false,
+            sources: [{ src: '/audio1.mp3', type: 'audio/mpeg' as const }],
+          },
+        }
+        : opcion)),
+    };
+    const [ganadora] = preguntaConAudio.opciones;
+    const resultado = calcularResultadoPregunta(preguntaConAudio, { [ganadora!.id]: 1 });
+    const wrapper = mount(PieChartCard, { props: { resultado } });
+    const player = wrapper.find('.winner-media-audio');
+
+    expect(player.attributes('controls')).toBeDefined();
+    expect(player.find('source').attributes('type')).toBe('audio/mpeg');
+  });
+
   it('muestra el multimedia de todas las ganadoras en caso de empate', () => {
     const [primera, segunda] = imagenes;
     const resultado = calcularResultadoPregunta(preguntaConImagen, {

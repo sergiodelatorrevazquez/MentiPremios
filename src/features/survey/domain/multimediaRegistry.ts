@@ -13,6 +13,10 @@ export const MULTIMEDIA_ASSET_PATHS = {
   video2: '../../../assets/video-2.mp4',
   video3: '../../../assets/video-3.mp4',
   video4: '../../../assets/video-4.mp4',
+  audio1: '../../../assets/audio1.mp3',
+  audio2: '../../../assets/audio2.mp3',
+  audio3: '../../../assets/audio3.mp3',
+  audio4: '../../../assets/audio4.mp3',
 } as const;
 
 export type MultimediaAssetPath = typeof MULTIMEDIA_ASSET_PATHS[keyof typeof MULTIMEDIA_ASSET_PATHS];
@@ -25,13 +29,55 @@ export interface MultimediaAssetEntry {
   sources: MultimediaSource[];
 }
 
-const multimediaAssets = import.meta.glob<string>('../../../assets/{mensaje,foto,video}-*.{jpg,mp4,webm}', {
+const AUDIO_SOURCE_TYPES = {
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  wav: 'audio/wav',
+  m4a: 'audio/mp4',
+  aac: 'audio/aac',
+  webm: 'audio/webm',
+} as const satisfies Record<string, MultimediaSource['type']>;
+
+const multimediaAssets = import.meta.glob<string>([
+  '../../../assets/{mensaje,foto,video}-*.{jpg,mp4,webm}',
+  '../../../assets/audio*.{mp3,ogg,wav,m4a,aac,webm}',
+], {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
+function unavailableEntry(tipo: Multimedia['tipo']): MultimediaAssetEntry {
+  return {
+    tipo,
+    src: '/media-unavailable.svg',
+    assetPath: 'public/media-unavailable.svg',
+    unavailable: true,
+    sources: [],
+  };
+}
+
 function createEntry(path: MultimediaAssetPath, tipo: Multimedia['tipo']): MultimediaAssetEntry {
+  if (tipo === 'audio') {
+    const basePath = path.replace(/\.mp3$/, '');
+    const audioSources = Object.entries(AUDIO_SOURCE_TYPES).flatMap(([extension, type]) => {
+      const sourcePath = `${basePath}.${extension}`;
+      const sourceUrl = multimediaAssets[sourcePath];
+      return typeof sourceUrl === 'string' ? [{ path: sourcePath, src: sourceUrl, type }] : [];
+    });
+
+    if (audioSources.length === 0) return unavailableEntry(tipo);
+
+    const primarySource = audioSources[0];
+    return {
+      tipo,
+      src: primarySource.src,
+      assetPath: primarySource.path.replace('../../../', 'src/'),
+      unavailable: false,
+      sources: audioSources.map(({ src, type }) => ({ src, type })),
+    };
+  }
+
   if (tipo === 'video') {
     const webmPath = path.replace(/\.mp4$/, '.webm');
     const videoSources = [
@@ -53,13 +99,7 @@ function createEntry(path: MultimediaAssetPath, tipo: Multimedia['tipo']): Multi
       };
     }
 
-    return {
-      tipo,
-      src: '/media-unavailable.svg',
-      assetPath: 'public/media-unavailable.svg',
-      unavailable: true,
-      sources: [],
-    };
+    return unavailableEntry(tipo);
   }
 
   const src = multimediaAssets[path];
@@ -73,13 +113,7 @@ function createEntry(path: MultimediaAssetPath, tipo: Multimedia['tipo']): Multi
     };
   }
 
-  return {
-    tipo,
-    src: '/media-unavailable.svg',
-    assetPath: 'public/media-unavailable.svg',
-    unavailable: true,
-    sources: [],
-  };
+  return unavailableEntry(tipo);
 }
 
 export const multimediaAssetRegistry: Record<MultimediaAssetPath, MultimediaAssetEntry> = {
@@ -95,6 +129,10 @@ export const multimediaAssetRegistry: Record<MultimediaAssetPath, MultimediaAsse
   [MULTIMEDIA_ASSET_PATHS.video2]: createEntry(MULTIMEDIA_ASSET_PATHS.video2, 'video'),
   [MULTIMEDIA_ASSET_PATHS.video3]: createEntry(MULTIMEDIA_ASSET_PATHS.video3, 'video'),
   [MULTIMEDIA_ASSET_PATHS.video4]: createEntry(MULTIMEDIA_ASSET_PATHS.video4, 'video'),
+  [MULTIMEDIA_ASSET_PATHS.audio1]: createEntry(MULTIMEDIA_ASSET_PATHS.audio1, 'audio'),
+  [MULTIMEDIA_ASSET_PATHS.audio2]: createEntry(MULTIMEDIA_ASSET_PATHS.audio2, 'audio'),
+  [MULTIMEDIA_ASSET_PATHS.audio3]: createEntry(MULTIMEDIA_ASSET_PATHS.audio3, 'audio'),
+  [MULTIMEDIA_ASSET_PATHS.audio4]: createEntry(MULTIMEDIA_ASSET_PATHS.audio4, 'audio'),
 };
 
 export function resolveMultimediaAsset(path: MultimediaAssetPath, alt: string): Multimedia {

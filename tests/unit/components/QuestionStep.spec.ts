@@ -58,6 +58,26 @@ function preguntaConVideo(): Pregunta {
   };
 }
 
+function preguntaConAudio(): Pregunta {
+  const audio = preguntas.find((question) => question.id === 'audio')!;
+
+  return {
+    ...audio,
+    opciones: audio.opciones.map((option, index) => (index === 0
+      ? {
+        ...option,
+        multimedia: {
+          tipo: 'audio' as const,
+          src: '/assets/audio1.mp3',
+          alt: 'Audio 1',
+          unavailable: false,
+          sources: [{ src: '/assets/audio1.mp3', type: 'audio/mpeg' as const }],
+        },
+      }
+      : option)),
+  };
+}
+
 describe('QuestionStep', () => {
   describe('renderizado', () => {
     it('muestra el título y una tarjeta por opción', () => {
@@ -74,6 +94,19 @@ describe('QuestionStep', () => {
 
         expect(wrapper.find(`.options-grid.${expected}`).exists()).toBe(true);
       }
+    });
+
+    it('ofrece reproducción de audio sin que los controles seleccionen la respuesta', async () => {
+      const wrapper = mountQuestionStep({ question: preguntaConAudio() });
+      const player = wrapper.find('audio');
+
+      expect(player.attributes('controls')).toBeDefined();
+      expect(player.find('source').attributes('type')).toBe('audio/mpeg');
+
+      await player.trigger('click');
+
+      expect(wrapper.emitted('select-option')).toBeUndefined();
+      expect(wrapper.find('.option-media-viewer').exists()).toBe(false);
     });
 
     it('indica la posición dentro de la encuesta y el progreso', () => {

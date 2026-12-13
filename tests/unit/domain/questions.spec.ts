@@ -41,6 +41,7 @@ describe('catálogo de preguntas', () => {
       'Anécdota del Año',
       'Foto del Año',
       'Video del Año',
+      'Audio del Año',
       'Personaje secundario del Año',
       'Revolución del Año',
       'Casper del Año',
@@ -105,9 +106,12 @@ describe('catálogo de preguntas', () => {
     expect(counts.every((count) => count >= 2)).toBe(true);
   });
 
-  it('deja las opciones provisionales sin contenido multimedia', () => {
-    expect(preguntas.flatMap((pregunta) => pregunta.opciones)
-      .some((opcion) => opcion.multimedia)).toBe(false);
+  it('asigna contenido multimedia solo a las opciones de Audio del Año', () => {
+    const preguntasConMultimedia = preguntas
+      .filter((pregunta) => pregunta.opciones.some((opcion) => opcion.multimedia))
+      .map((pregunta) => pregunta.id);
+
+    expect(preguntasConMultimedia).toEqual([QUESTION_IDS.audio]);
   });
 
   it('describe el mismo tipo de medio en todas las opciones de su pregunta', () => {

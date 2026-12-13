@@ -47,7 +47,7 @@ function onBackdropKeydown(e: KeyboardEvent) {
 
   if (e.key !== 'Tab' || !modalElement.value) return;
   const focusable = Array.from(modalElement.value.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), video[controls], [href], [tabindex]:not([tabindex="-1"])',
+    'button:not(:disabled), video[controls], audio[controls], [href], [tabindex]:not([tabindex="-1"])',
   ));
   if (focusable.length === 0) {
     e.preventDefault();
@@ -99,7 +99,7 @@ function onBackdropKeydown(e: KeyboardEvent) {
         decoding="async"
       >
       <video
-        v-else
+        v-else-if="props.media.tipo === 'video'"
         class="photo-modal-video"
         :aria-label="props.media.alt"
         controls
@@ -113,6 +113,20 @@ function onBackdropKeydown(e: KeyboardEvent) {
           :type="source.type"
         >
       </video>
+      <audio
+        v-else
+        class="photo-modal-audio"
+        :aria-label="props.media.alt"
+        controls
+        preload="metadata"
+      >
+        <source
+          v-for="source in props.media.sources"
+          :key="source.src"
+          :src="source.src"
+          :type="source.type"
+        >
+      </audio>
     </div>
   </div>
 </template>
@@ -143,6 +157,11 @@ function onBackdropKeydown(e: KeyboardEvent) {
   max-height: calc(100dvh - 78px);
   border-radius: 16px;
   box-shadow: 0 30px 120px rgba(0, 0, 0, 0.55);
+}
+
+.photo-modal-audio {
+  display: block;
+  width: min(100%, 560px);
 }
 
 .modal-close-btn {

@@ -67,6 +67,7 @@ function onGoBack() {
         v-for="opcion in props.question.opciones"
         :key="opcion.id"
         class="option-card-shell"
+        :class="{ 'option-card-shell--audio': opcion.multimedia?.tipo === 'audio' }"
       >
         <button
           type="button"
@@ -79,7 +80,7 @@ function onGoBack() {
           @click="onOptionClick(opcion.id)"
         >
           <div
-            v-if="opcion.multimedia"
+            v-if="opcion.multimedia && (opcion.multimedia.tipo !== 'audio' || opcion.multimedia.unavailable)"
             class="option-media"
           >
             <img
@@ -99,7 +100,7 @@ function onGoBack() {
               decoding="async"
             >
             <video
-              v-else
+              v-else-if="opcion.multimedia.tipo === 'video'"
               class="option-media-thumbnail"
               muted
               playsinline
@@ -117,8 +118,22 @@ function onGoBack() {
           </div>
           <span class="option-text">{{ opcion.texto }}</span>
         </button>
+        <audio
+          v-if="opcion.multimedia?.tipo === 'audio' && !opcion.multimedia.unavailable"
+          class="option-audio-player"
+          controls
+          preload="none"
+          :aria-label="'Escuchar ' + (opcion.multimedia.alt ?? opcion.texto)"
+        >
+          <source
+            v-for="source in opcion.multimedia.sources"
+            :key="source.src"
+            :src="source.src"
+            :type="source.type"
+          >
+        </audio>
         <button
-          v-if="opcion.multimedia"
+          v-if="opcion.multimedia && opcion.multimedia.tipo !== 'audio'"
           type="button"
           class="option-media-viewer"
           :aria-label="'Abrir multimedia en grande: ' + (opcion.multimedia.alt ?? opcion.texto)"
@@ -228,6 +243,16 @@ function onGoBack() {
   transition: transform 0.15s ease;
 }
 
+.option-card-shell--audio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.option-card-shell--audio .option-card {
+  height: auto;
+}
+
 .option-card-shell:hover {
   transform: translateY(-2px);
 }
@@ -321,6 +346,12 @@ function onGoBack() {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.option-audio-player {
+  display: block;
+  width: 100%;
+  min-width: 0;
 }
 
 .option-text {

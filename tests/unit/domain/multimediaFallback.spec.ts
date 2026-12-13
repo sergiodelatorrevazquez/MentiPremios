@@ -7,11 +7,20 @@ import { MULTIMEDIA_ASSET_PATHS, multimediaAssetRegistry } from '../../../src/fe
 const workspaceRoot = resolve(__dirname, '../../../');
 
 describe('multimedia asset fallback', () => {
-  it('keeps temporary survey options free of multimedia', () => {
-    const mediaOptions = preguntas.flatMap((question) => question.opciones)
-      .filter((option) => option.multimedia);
+  it('gives the four audio options a playable-media entry or an unavailable fallback', () => {
+    const audioQuestion = preguntas.find((question) => question.id === 'audio');
 
-    expect(mediaOptions).toHaveLength(0);
+    expect(audioQuestion?.opciones).toHaveLength(4);
+    for (const option of audioQuestion?.opciones ?? []) {
+      expect(option.multimedia?.tipo).toBe('audio');
+      expect(typeof option.multimedia?.src).toBe('string');
+    }
+
+    const otherMediaOptions = preguntas
+      .filter((question) => question.id !== 'audio')
+      .flatMap((question) => question.opciones)
+      .filter((option) => option.multimedia);
+    expect(otherMediaOptions).toHaveLength(0);
   });
 
   it('never exposes multimedia options with an undefined source', () => {
@@ -26,7 +35,7 @@ describe('multimedia asset fallback', () => {
     expect(registeredPaths.sort()).toEqual(Object.values(MULTIMEDIA_ASSET_PATHS).sort());
 
     for (const media of Object.values(multimediaAssetRegistry)) {
-      expect(['imagen', 'video']).toContain(media.tipo);
+      expect(['imagen', 'video', 'audio']).toContain(media.tipo);
       expect(media.src.trim().length).toBeGreaterThan(0);
       expect(existsSync(resolve(workspaceRoot, media.assetPath))).toBe(true);
 
@@ -37,9 +46,13 @@ describe('multimedia asset fallback', () => {
       }
 
       expect(media.assetPath).toMatch(/^src\/assets\//);
-      expect(media.src).toMatch(/^\/(src\/assets\/.+\.(jpg|mp4)|assets\/.+\.[a-f0-9]+\.(jpg|mp4))$/);
-      expect(media.assetPath)
-        .toMatch(media.tipo === 'imagen' ? /\.(jpg|png|webp)$/ : /\.(mp4|webm|mov)$/);
+      expect(media.src).toMatch(/^\/(src\/assets|assets)\//);
+      const supportedExtensions = {
+        imagen: /\.(jpg|png|webp)$/,
+        video: /\.(mp4|webm|mov)$/,
+        audio: /\.(mp3|ogg|wav|m4a|aac|webm)$/,
+      };
+      expect(media.assetPath).toMatch(supportedExtensions[media.tipo]);
     }
   });
 
@@ -58,6 +71,17 @@ describe('multimedia asset fallback', () => {
       expect(entry.sources.every((source) => (
         source.type === 'video/mp4' || source.type === 'video/webm'
       ))).toBe(true);
+    }
+  });
+
+  it('registers audio sources with browser-supported audio MIME types', () => {
+    const audioEntries = Object.values(multimediaAssetRegistry)
+      .filter((entry) => entry.tipo === 'audio' && !entry.unavailable);
+    const supportedTypes = ['audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/aac', 'audio/webm'];
+
+    for (const entry of audioEntries) {
+      expect(entry.sources.length).toBeGreaterThan(0);
+      expect(entry.sources.every((source) => supportedTypes.includes(source.type))).toBe(true);
     }
   });
 });

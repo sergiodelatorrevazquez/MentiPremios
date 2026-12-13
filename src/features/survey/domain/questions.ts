@@ -1,4 +1,5 @@
 import { QUESTION_IDS, type Opcion, type Pregunta, type QuestionId } from './survey.types';
+import { MULTIMEDIA_ASSET_PATHS, resolveMultimediaAsset } from './multimediaRegistry';
 
 const integrantesGrupo = [
   'Ale',
@@ -29,22 +30,32 @@ const textosMensaje = [
   '"No se Sergio loco pero yo había pensado el puerto que lo mismo conil se nos hace pesao y eso asiq a ver si el puerto o algo no se al final conil ya hemos estao y eso y no se lo mismo el puerto de Maria esa jajaja o puerto de Santa María creo que no se pero que se me había ocurrio de ir o algo al final conil Yoqse el Jose ya ha follado allí y eso jajaja q buena historia fue esa yo al final creo q se la inventaron el Miguel y esta gente pero no se al final como en el puerto podemos ir por eso del Jose q allí no ha follado todavía pues a ver se me había ocurrió de ir al puerto de María jajaja perdón de Santa María jaja a ver pues lo había pensado así y digo a ver que dice esta gente" - Raúl',
   '"Porque se ríe el pelo nancy" - Dani'];
 
-const textosMeme = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosMeme = [
+  'El pato que interrumpe',
+  'Joseal dice: que baiteada',
+  'Dani prime',
+  'Viva el Rock and Roll'];
+
 const textosAnecdota = [
-  'Chinada de Rodri por la caída a lo Fernanod Torres',
+  'Chinada de Rodri por la caída a lo Fernando Torres',
   'Enrique le vende a la profesora de religión del Revello que estudió allí',
   'Rodri se pasa 15 minutos de la segunda parte en Granada perdido en las gradas',
-  'Joseal dice: que baiteada',
   'Hinda le pregunta a Jose cómo te llamas después de una hora hablando',
   'Enrique calvo en Movistar 1,1M de reproducciones',
-  'El pato que interrumpe',
-  'La policia se lleva a Sergiodltv por mear como si fuera un pederasta',
+  'La policía se lleva a Sergiodltv por mear como si fuera un pederasta',
   'Dani prime',
   'Ale le dice a Ornella: Pero bueno nos liamos tu y yo'];
   
 const textosFoto = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
 const textosVideo = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
 const textosPersonaje = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+
+const audiosDelAno = [
+  { texto: 'Sergio y la aventura con la policía', path: MULTIMEDIA_ASSET_PATHS.audio1 },
+  { texto: 'Enrique, no se que hace', path: MULTIMEDIA_ASSET_PATHS.audio2 },
+  { texto: 'Maroto y el trabajo más original', path: MULTIMEDIA_ASSET_PATHS.audio3 },
+  { texto: 'La madre de Maroto quería que se enteraran del robo en Marruecos', path: MULTIMEDIA_ASSET_PATHS.audio4 },
+];
 
 function opcionesIntegrantes(questionId: QuestionId): Opcion[] {
   return integrantesGrupo.map((texto, index) => ({
@@ -57,6 +68,14 @@ function opcionesPlaceholder(questionId: QuestionId, textos: readonly string[]):
   return textos.map((texto, index) => ({
     id: `${questionId}-${index + 1}` as Opcion['id'],
     texto,
+  }));
+}
+
+function opcionesAudio(): Opcion[] {
+  return audiosDelAno.map((audio, index) => ({
+    id: `${QUESTION_IDS.audio}-${index + 1}` as Opcion['id'],
+    texto: audio.texto,
+    multimedia: resolveMultimediaAsset(audio.path, audio.texto),
   }));
 }
 
@@ -85,6 +104,11 @@ export const preguntas: Pregunta[] = [
     id: QUESTION_IDS.video,
     titulo: 'Video del Año',
     opciones: opcionesPlaceholder(QUESTION_IDS.video, textosVideo),
+  },
+  {
+    id: QUESTION_IDS.audio,
+    titulo: 'Audio del Año',
+    opciones: opcionesAudio(),
   },
   {
     id: QUESTION_IDS.personaje,

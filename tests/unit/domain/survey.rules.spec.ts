@@ -32,7 +32,7 @@ describe('validateSurveyAnswers sobre el catálogo real', () => {
         .map((pregunta) => [pregunta.id, pregunta.opciones[primerIndice % pregunta.opciones.length].id]),
     ) as RespuestasCompletas;
 
-  it('acepta las once preguntas respondidas con la primera opción', () => {
+  it('acepta las doce preguntas respondidas con la primera opción', () => {
     expect(validateSurveyAnswers(preguntas, respondidas())).toEqual({ valid: true, errors: [] });
   });
 

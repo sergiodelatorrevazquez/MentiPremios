@@ -90,7 +90,7 @@ con «su palabra ya está usada», y lo que hay que hacer es borrar el `voted: t
 de esa invitación y dejar que vuelva a votar.
 
 Para comprobar que está bien, basta con enviar un voto de prueba y mirar que en
-el documento aparecen los once contadores con un `1` y una justificación en
+el documento aparecen los doce contadores con un `1` y una justificación en
 cada lista.
 
 ## Marcar la palabra del organizador
@@ -163,6 +163,7 @@ Las dos librerías se pueden dejar donde uno quiera con la variable `PWLIBS`.
 
 Las fotos y vídeos son ficheros en `src/assets/` referenciados por el catálogo de
 preguntas (`src/features/survey/domain/questions.ts` o el registro multimedia).
-Un asset ausente no rompe la build a propósito: la opción sale con un marcador
-gris y se cuenta en el contador `multimedia_failed`, para poder detectar que
-falta algo en lugar de que nadie lo vea.
+Los cuatro audios de Audio del Año se buscan como `audio1`–`audio4` con extensión
+`.mp3`, `.ogg`, `.wav`, `.m4a`, `.aac` o `.webm`, también dentro de `src/assets/`.
+Si falta un archivo, la build no se rompe: la opción muestra el marcador de
+recurso no disponible y sigue siendo seleccionable.

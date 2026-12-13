@@ -14,6 +14,12 @@ const video: Multimedia = {
     { src: '/video.webm', type: 'video/webm' },
   ],
 };
+const audio: Multimedia = {
+  tipo: 'audio',
+  src: '/audio1.mp3',
+  alt: 'Audio de ejemplo',
+  sources: [{ src: '/audio1.mp3', type: 'audio/mpeg' }],
+};
 
 function mountViewer(props: Partial<{ modelValue: boolean; media: Multimedia | null }> = {}) {
   return mount(MultimediaViewer, {
@@ -43,6 +49,16 @@ describe('MultimediaViewer', () => {
       expect(player.attributes('aria-label')).toBe('Video de ejemplo');
       expect(player.findAll('source').map((source) => source.attributes('type')))
         .toEqual(['video/mp4', 'video/webm']);
+    });
+
+    it('ofrece controles de audio y no inicia la reproducción automáticamente', () => {
+      const player = mountViewer({ media: audio }).find('audio');
+
+      expect(player.attributes('controls')).toBeDefined();
+      expect(player.attributes('preload')).toBe('metadata');
+      expect(player.attributes('autoplay')).toBeUndefined();
+      expect(player.attributes('aria-label')).toBe('Audio de ejemplo');
+      expect(player.find('source').attributes('type')).toBe('audio/mpeg');
     });
 
     it('etiqueta el diálogo con un texto por defecto cuando el medio no lo trae', () => {

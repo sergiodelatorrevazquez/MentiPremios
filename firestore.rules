@@ -33,6 +33,7 @@ service cloud.firestore {
           'anecdota',
           'foto',
           'video',
+          'audio',
           'personaje',
           'revolucion',
           'casper',
@@ -48,6 +49,7 @@ service cloud.firestore {
           'anecdota',
           'foto',
           'video',
+          'audio',
           'personaje',
           'revolucion',
           'casper',
@@ -61,6 +63,7 @@ service cloud.firestore {
           'anecdota',
           'foto',
           'video',
+          'audio',
           'personaje',
           'revolucion',
           'casper',
@@ -73,6 +76,7 @@ service cloud.firestore {
         && request.resource.data.justifications.get('anecdota', '') is string
         && request.resource.data.justifications.get('foto', '') is string
         && request.resource.data.justifications.get('video', '') is string
+        && request.resource.data.justifications.get('audio', '') is string
         && request.resource.data.justifications.get('personaje', '') is string
         && request.resource.data.justifications.get('revolucion', '') is string
         && request.resource.data.justifications.get('casper', '') is string
@@ -84,6 +88,7 @@ service cloud.firestore {
         && request.resource.data.justifications.get('anecdota', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('foto', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('video', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('audio', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('personaje', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('revolucion', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('casper', '').matches('.*\\S.*')
@@ -137,7 +142,7 @@ service cloud.firestore {
       function isAnecdotaVoteValid(changedKeys) {
         return changedKeys.hasAny([
             'anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4', 'anecdota-5',
-            'anecdota-6', 'anecdota-7', 'anecdota-8', 'anecdota-9', 'anecdota-10',
+            'anecdota-6', 'anecdota-7', 'anecdota-8',
           ])
           && isCounterIncrementValid(changedKeys, 'anecdota-1')
           && isCounterIncrementValid(changedKeys, 'anecdota-2')
@@ -146,9 +151,7 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'anecdota-5')
           && isCounterIncrementValid(changedKeys, 'anecdota-6')
           && isCounterIncrementValid(changedKeys, 'anecdota-7')
-          && isCounterIncrementValid(changedKeys, 'anecdota-8')
-          && isCounterIncrementValid(changedKeys, 'anecdota-9')
-          && isCounterIncrementValid(changedKeys, 'anecdota-10');
+          && isCounterIncrementValid(changedKeys, 'anecdota-8');
       }
 
       function isFotoVoteValid(changedKeys) {
@@ -165,6 +168,14 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'video-2')
           && isCounterIncrementValid(changedKeys, 'video-3')
           && isCounterIncrementValid(changedKeys, 'video-4');
+      }
+
+      function isAudioVoteValid(changedKeys) {
+        return changedKeys.hasAny(['audio-1', 'audio-2', 'audio-3', 'audio-4'])
+          && isCounterIncrementValid(changedKeys, 'audio-1')
+          && isCounterIncrementValid(changedKeys, 'audio-2')
+          && isCounterIncrementValid(changedKeys, 'audio-3')
+          && isCounterIncrementValid(changedKeys, 'audio-4');
       }
 
       function isPersonajeVoteValid(changedKeys) {
@@ -294,15 +305,15 @@ service cloud.firestore {
         let changedKeys = changed();
         return id == 'actual'
           // Un contador por premio y el mapa de justificaciones; así tampoco caben campos desconocidos.
-          && changedKeys.size() == 12
+          && changedKeys.size() == 13
           && changedKeys.hasAny(['justifications'])
           && request.resource.data.justifications is map
           && request.resource.data.justifications.keys().hasOnly([
-            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'personaje',
+            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'audio', 'personaje',
             'revolucion', 'casper', 'comefeas', 'tonto', 'correa',
           ])
           && request.resource.data.justifications.keys().hasAll([
-            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'personaje',
+            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'audio', 'personaje',
             'revolucion', 'casper', 'comefeas', 'tonto', 'correa',
           ])
           && isJustificationListValid('mensaje')
@@ -310,6 +321,7 @@ service cloud.firestore {
           && isJustificationListValid('anecdota')
           && isJustificationListValid('foto')
           && isJustificationListValid('video')
+          && isJustificationListValid('audio')
           && isJustificationListValid('personaje')
           && isJustificationListValid('revolucion')
           && isJustificationListValid('casper')
@@ -321,6 +333,7 @@ service cloud.firestore {
           && isAnecdotaVoteValid(changedKeys)
           && isFotoVoteValid(changedKeys)
           && isVideoVoteValid(changedKeys)
+          && isAudioVoteValid(changedKeys)
           && isPersonajeVoteValid(changedKeys)
           && isRevolucionVoteValid(changedKeys)
           && isCasperVoteValid(changedKeys)

@@ -7,8 +7,7 @@ import { chartColors } from './chartPalette';
 // El paquete no se importa arriba a propósito. Pesa unos 45 kB comprimidos y
 // solo lo necesita quien abre la gala, así que quien está contestando la
 // encuesta no lo descarga. El `import()` de abajo lo pide la primera tarjeta que
-// se monta; como el módulo se cachea, las nueve siguientes no lo vuelven a
-// pedir.
+// se monta; como el módulo se cachea, las demás no lo vuelven a pedir.
 
 const props = defineProps<{
   resultado: ResultadoPregunta;
@@ -170,7 +169,7 @@ watch(() => props.resultado, pintar, { deep: true });
           decoding="async"
         >
         <video
-          v-else
+          v-else-if="item.multimedia.tipo === 'video'"
           class="winner-media-video"
           :aria-label="item.multimedia.alt ?? item.opcion.texto"
           controls
@@ -185,6 +184,20 @@ watch(() => props.resultado, pintar, { deep: true });
             :type="source.type"
           >
         </video>
+        <audio
+          v-else
+          class="winner-media-audio"
+          :aria-label="item.multimedia.alt ?? item.opcion.texto"
+          controls
+          preload="metadata"
+        >
+          <source
+            v-for="source in item.multimedia.sources"
+            :key="source.src"
+            :src="source.src"
+            :type="source.type"
+          >
+        </audio>
       </figure>
     </div>
   </article>
@@ -298,6 +311,11 @@ watch(() => props.resultado, pintar, { deep: true });
   object-fit: contain;
   border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.08);
+}
+
+.winner-media-audio {
+  display: block;
+  width: 100%;
 }
 
 @media (max-width: 640px) {
