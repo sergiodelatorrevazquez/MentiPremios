@@ -58,12 +58,16 @@ async function login(page: Page, query = '', secret = SECRET) {
   await page.getByRole('button', { name: /Entrar|Comprobando/ }).click();
 }
 
+async function selectFirstOption(page: Page) {
+  await page.locator('.option-text').first().click();
+}
+
 async function answerUntil(page: Page, questionNumber: number) {
   await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
   await expect(page.getByText(`Pregunta 1 de ${LAST_QUESTION}`)).toBeVisible();
 
   for (let current = 1; current < questionNumber; current += 1) {
-    await page.locator('.option-card').first().click();
+    await selectFirstOption(page);
     await page.locator('textarea').fill('Justificación para la prueba.');
     await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     await expect(page.getByText(`Pregunta ${current + 1} de ${LAST_QUESTION}`)).toBeVisible();
@@ -199,14 +203,14 @@ test.describe('responsive layout', () => {
     await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
 
     for (let current = 1; current < LAST_QUESTION; current += 1) {
-      await page.locator('.option-card').first().click();
+      await selectFirstOption(page);
       await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     }
 
     const submit = page.getByRole('button', { name: 'Enviar y cerrar' });
     await expect(submit).toBeVisible();
-    await page.locator('.option-card').first().click();
+    await selectFirstOption(page);
     await page.locator('textarea').fill('Justificación para la prueba.');
     await submit.click();
 
@@ -222,11 +226,11 @@ test.describe('responsive layout', () => {
     await page.getByRole('button', { name: 'Empezar la encuesta' }).click();
 
     for (let current = 1; current < LAST_QUESTION; current += 1) {
-      await page.locator('.option-card').first().click();
+      await selectFirstOption(page);
       await page.locator('textarea').fill('Justificación para la prueba.');
       await page.getByRole('button', { name: 'Siguiente pregunta' }).click();
     }
-    await page.locator('.option-card').first().click();
+    await selectFirstOption(page);
     await page.locator('textarea').fill('Justificación para la prueba.');
     await page.getByRole('button', { name: 'Enviar y cerrar' }).click();
 
