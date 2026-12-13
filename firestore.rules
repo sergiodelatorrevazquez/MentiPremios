@@ -109,255 +109,61 @@ service cloud.firestore {
           && current[current.size() - 1].matches('.*\\S.*');
       }
 
-      function isVoteUpdateValid(id) {
-        let changedKeys = changed();
-        return id == 'actual'
-          && changedKeys.size() == 12
-          && changedKeys.hasOnly([
-            'mensaje-1',
-            'mensaje-2',
-            'mensaje-3',
-            'mensaje-4',
-            'meme-1',
-            'meme-2',
-            'meme-3',
-            'meme-4',
-            'anecdota-1',
-            'anecdota-2',
-            'anecdota-3',
-            'anecdota-4',
-            'foto-1',
-            'foto-2',
-            'foto-3',
-            'foto-4',
-            'video-1',
-            'video-2',
-            'video-3',
-            'video-4',
-            'personaje-1',
-            'personaje-2',
-            'personaje-3',
-            'personaje-4',
-            'revolucion-1',
-            'revolucion-2',
-            'revolucion-3',
-            'revolucion-4',
-            'revolucion-5',
-            'revolucion-6',
-            'revolucion-7',
-            'revolucion-8',
-            'revolucion-9',
-            'revolucion-10',
-            'revolucion-11',
-            'revolucion-12',
-            'revolucion-13',
-            'revolucion-14',
-            'casper-1',
-            'casper-2',
-            'casper-3',
-            'casper-4',
-            'casper-5',
-            'casper-6',
-            'casper-7',
-            'casper-8',
-            'casper-9',
-            'casper-10',
-            'casper-11',
-            'casper-12',
-            'casper-13',
-            'casper-14',
-            'comefeas-1',
-            'comefeas-2',
-            'comefeas-3',
-            'comefeas-4',
-            'comefeas-5',
-            'comefeas-6',
-            'comefeas-7',
-            'comefeas-8',
-            'comefeas-9',
-            'comefeas-10',
-            'comefeas-11',
-            'comefeas-12',
-            'comefeas-13',
-            'comefeas-14',
-            'tonto-1',
-            'tonto-2',
-            'tonto-3',
-            'tonto-4',
-            'tonto-5',
-            'tonto-6',
-            'tonto-7',
-            'tonto-8',
-            'tonto-9',
-            'tonto-10',
-            'tonto-11',
-            'tonto-12',
-            'tonto-13',
-            'tonto-14',
-            'correa-1',
-            'correa-2',
-            'correa-3',
-            'correa-4',
-            'correa-5',
-            'correa-6',
-            'correa-7',
-            'correa-8',
-            'correa-9',
-            'correa-10',
-            'correa-11',
-            'correa-12',
-            'correa-13',
-            'correa-14',
-            'justifications',
-          ])
-          && request.resource.data.justifications is map
-          && request.resource.data.justifications.keys().hasOnly([
-            'mensaje',
-            'meme',
-            'anecdota',
-            'foto',
-            'video',
-            'personaje',
-            'revolucion',
-            'casper',
-            'comefeas',
-            'tonto',
-            'correa',
-          ])
-          && request.resource.data.justifications.keys().hasAll([
-            'mensaje',
-            'meme',
-            'anecdota',
-            'foto',
-            'video',
-            'personaje',
-            'revolucion',
-            'casper',
-            'comefeas',
-            'tonto',
-            'correa',
-          ])
-          && isJustificationListValid('mensaje')
-          && isJustificationListValid('meme')
-          && isJustificationListValid('anecdota')
-          && isJustificationListValid('foto')
-          && isJustificationListValid('video')
-          && isJustificationListValid('personaje')
-          && isJustificationListValid('revolucion')
-          && isJustificationListValid('casper')
-          && isJustificationListValid('comefeas')
-          && isJustificationListValid('tonto')
-          && isJustificationListValid('correa')
-          && changedKeys.hasAny(['mensaje-1', 'mensaje-2', 'mensaje-3', 'mensaje-4'])
-          && changedKeys.hasAny(['meme-1', 'meme-2', 'meme-3', 'meme-4'])
-          && changedKeys.hasAny(['anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4'])
-          && changedKeys.hasAny(['foto-1', 'foto-2', 'foto-3', 'foto-4'])
-          && changedKeys.hasAny(['video-1', 'video-2', 'video-3', 'video-4'])
-          && changedKeys.hasAny(['personaje-1', 'personaje-2', 'personaje-3', 'personaje-4'])
-          && changedKeys.hasAny([
-            'revolucion-1',
-            'revolucion-2',
-            'revolucion-3',
-            'revolucion-4',
-            'revolucion-5',
-            'revolucion-6',
-            'revolucion-7',
-            'revolucion-8',
-            'revolucion-9',
-            'revolucion-10',
-            'revolucion-11',
-            'revolucion-12',
-            'revolucion-13',
-            'revolucion-14',
-          ])
-          && changedKeys.hasAny([
-            'casper-1',
-            'casper-2',
-            'casper-3',
-            'casper-4',
-            'casper-5',
-            'casper-6',
-            'casper-7',
-            'casper-8',
-            'casper-9',
-            'casper-10',
-            'casper-11',
-            'casper-12',
-            'casper-13',
-            'casper-14',
-          ])
-          && changedKeys.hasAny([
-            'comefeas-1',
-            'comefeas-2',
-            'comefeas-3',
-            'comefeas-4',
-            'comefeas-5',
-            'comefeas-6',
-            'comefeas-7',
-            'comefeas-8',
-            'comefeas-9',
-            'comefeas-10',
-            'comefeas-11',
-            'comefeas-12',
-            'comefeas-13',
-            'comefeas-14',
-          ])
-          && changedKeys.hasAny([
-            'tonto-1',
-            'tonto-2',
-            'tonto-3',
-            'tonto-4',
-            'tonto-5',
-            'tonto-6',
-            'tonto-7',
-            'tonto-8',
-            'tonto-9',
-            'tonto-10',
-            'tonto-11',
-            'tonto-12',
-            'tonto-13',
-            'tonto-14',
-          ])
-          && changedKeys.hasAny([
-            'correa-1',
-            'correa-2',
-            'correa-3',
-            'correa-4',
-            'correa-5',
-            'correa-6',
-            'correa-7',
-            'correa-8',
-            'correa-9',
-            'correa-10',
-            'correa-11',
-            'correa-12',
-            'correa-13',
-            'correa-14',
-          ])
+      function isMensajeVoteValid(changedKeys) {
+        return changedKeys.hasAny(['mensaje-1', 'mensaje-2', 'mensaje-3', 'mensaje-4'])
           && isCounterIncrementValid(changedKeys, 'mensaje-1')
           && isCounterIncrementValid(changedKeys, 'mensaje-2')
           && isCounterIncrementValid(changedKeys, 'mensaje-3')
-          && isCounterIncrementValid(changedKeys, 'mensaje-4')
+          && isCounterIncrementValid(changedKeys, 'mensaje-4');
+      }
+
+      function isMemeVoteValid(changedKeys) {
+        return changedKeys.hasAny(['meme-1', 'meme-2', 'meme-3', 'meme-4'])
           && isCounterIncrementValid(changedKeys, 'meme-1')
           && isCounterIncrementValid(changedKeys, 'meme-2')
           && isCounterIncrementValid(changedKeys, 'meme-3')
-          && isCounterIncrementValid(changedKeys, 'meme-4')
+          && isCounterIncrementValid(changedKeys, 'meme-4');
+      }
+
+      function isAnecdotaVoteValid(changedKeys) {
+        return changedKeys.hasAny(['anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4'])
           && isCounterIncrementValid(changedKeys, 'anecdota-1')
           && isCounterIncrementValid(changedKeys, 'anecdota-2')
           && isCounterIncrementValid(changedKeys, 'anecdota-3')
-          && isCounterIncrementValid(changedKeys, 'anecdota-4')
+          && isCounterIncrementValid(changedKeys, 'anecdota-4');
+      }
+
+      function isFotoVoteValid(changedKeys) {
+        return changedKeys.hasAny(['foto-1', 'foto-2', 'foto-3', 'foto-4'])
           && isCounterIncrementValid(changedKeys, 'foto-1')
           && isCounterIncrementValid(changedKeys, 'foto-2')
           && isCounterIncrementValid(changedKeys, 'foto-3')
-          && isCounterIncrementValid(changedKeys, 'foto-4')
+          && isCounterIncrementValid(changedKeys, 'foto-4');
+      }
+
+      function isVideoVoteValid(changedKeys) {
+        return changedKeys.hasAny(['video-1', 'video-2', 'video-3', 'video-4'])
           && isCounterIncrementValid(changedKeys, 'video-1')
           && isCounterIncrementValid(changedKeys, 'video-2')
           && isCounterIncrementValid(changedKeys, 'video-3')
-          && isCounterIncrementValid(changedKeys, 'video-4')
+          && isCounterIncrementValid(changedKeys, 'video-4');
+      }
+
+      function isPersonajeVoteValid(changedKeys) {
+        return changedKeys.hasAny(['personaje-1', 'personaje-2', 'personaje-3', 'personaje-4'])
           && isCounterIncrementValid(changedKeys, 'personaje-1')
           && isCounterIncrementValid(changedKeys, 'personaje-2')
           && isCounterIncrementValid(changedKeys, 'personaje-3')
-          && isCounterIncrementValid(changedKeys, 'personaje-4')
+          && isCounterIncrementValid(changedKeys, 'personaje-4');
+      }
+
+      function isRevolucionVoteValid(changedKeys) {
+        return changedKeys.hasAny([
+            'revolucion-1', 'revolucion-2', 'revolucion-3', 'revolucion-4',
+            'revolucion-5', 'revolucion-6', 'revolucion-7', 'revolucion-8',
+            'revolucion-9', 'revolucion-10', 'revolucion-11', 'revolucion-12',
+            'revolucion-13', 'revolucion-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'revolucion-1')
           && isCounterIncrementValid(changedKeys, 'revolucion-2')
           && isCounterIncrementValid(changedKeys, 'revolucion-3')
@@ -371,7 +177,16 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'revolucion-11')
           && isCounterIncrementValid(changedKeys, 'revolucion-12')
           && isCounterIncrementValid(changedKeys, 'revolucion-13')
-          && isCounterIncrementValid(changedKeys, 'revolucion-14')
+          && isCounterIncrementValid(changedKeys, 'revolucion-14');
+      }
+
+      function isCasperVoteValid(changedKeys) {
+        return changedKeys.hasAny([
+            'casper-1', 'casper-2', 'casper-3', 'casper-4',
+            'casper-5', 'casper-6', 'casper-7', 'casper-8',
+            'casper-9', 'casper-10', 'casper-11', 'casper-12',
+            'casper-13', 'casper-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'casper-1')
           && isCounterIncrementValid(changedKeys, 'casper-2')
           && isCounterIncrementValid(changedKeys, 'casper-3')
@@ -385,7 +200,16 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'casper-11')
           && isCounterIncrementValid(changedKeys, 'casper-12')
           && isCounterIncrementValid(changedKeys, 'casper-13')
-          && isCounterIncrementValid(changedKeys, 'casper-14')
+          && isCounterIncrementValid(changedKeys, 'casper-14');
+      }
+
+      function isComefeasVoteValid(changedKeys) {
+        return changedKeys.hasAny([
+            'comefeas-1', 'comefeas-2', 'comefeas-3', 'comefeas-4',
+            'comefeas-5', 'comefeas-6', 'comefeas-7', 'comefeas-8',
+            'comefeas-9', 'comefeas-10', 'comefeas-11', 'comefeas-12',
+            'comefeas-13', 'comefeas-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'comefeas-1')
           && isCounterIncrementValid(changedKeys, 'comefeas-2')
           && isCounterIncrementValid(changedKeys, 'comefeas-3')
@@ -399,7 +223,16 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'comefeas-11')
           && isCounterIncrementValid(changedKeys, 'comefeas-12')
           && isCounterIncrementValid(changedKeys, 'comefeas-13')
-          && isCounterIncrementValid(changedKeys, 'comefeas-14')
+          && isCounterIncrementValid(changedKeys, 'comefeas-14');
+      }
+
+      function isTontoVoteValid(changedKeys) {
+        return changedKeys.hasAny([
+            'tonto-1', 'tonto-2', 'tonto-3', 'tonto-4',
+            'tonto-5', 'tonto-6', 'tonto-7', 'tonto-8',
+            'tonto-9', 'tonto-10', 'tonto-11', 'tonto-12',
+            'tonto-13', 'tonto-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'tonto-1')
           && isCounterIncrementValid(changedKeys, 'tonto-2')
           && isCounterIncrementValid(changedKeys, 'tonto-3')
@@ -413,7 +246,16 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'tonto-11')
           && isCounterIncrementValid(changedKeys, 'tonto-12')
           && isCounterIncrementValid(changedKeys, 'tonto-13')
-          && isCounterIncrementValid(changedKeys, 'tonto-14')
+          && isCounterIncrementValid(changedKeys, 'tonto-14');
+      }
+
+      function isCorreaVoteValid(changedKeys) {
+        return changedKeys.hasAny([
+            'correa-1', 'correa-2', 'correa-3', 'correa-4',
+            'correa-5', 'correa-6', 'correa-7', 'correa-8',
+            'correa-9', 'correa-10', 'correa-11', 'correa-12',
+            'correa-13', 'correa-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'correa-1')
           && isCounterIncrementValid(changedKeys, 'correa-2')
           && isCounterIncrementValid(changedKeys, 'correa-3')
@@ -428,6 +270,45 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'correa-12')
           && isCounterIncrementValid(changedKeys, 'correa-13')
           && isCounterIncrementValid(changedKeys, 'correa-14');
+      }
+
+      function isVoteUpdateValid(id) {
+        let changedKeys = changed();
+        return id == 'actual'
+          // Un contador por premio y el mapa de justificaciones; así tampoco caben campos desconocidos.
+          && changedKeys.size() == 12
+          && changedKeys.hasAny(['justifications'])
+          && request.resource.data.justifications is map
+          && request.resource.data.justifications.keys().hasOnly([
+            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'personaje',
+            'revolucion', 'casper', 'comefeas', 'tonto', 'correa',
+          ])
+          && request.resource.data.justifications.keys().hasAll([
+            'mensaje', 'meme', 'anecdota', 'foto', 'video', 'personaje',
+            'revolucion', 'casper', 'comefeas', 'tonto', 'correa',
+          ])
+          && isJustificationListValid('mensaje')
+          && isJustificationListValid('meme')
+          && isJustificationListValid('anecdota')
+          && isJustificationListValid('foto')
+          && isJustificationListValid('video')
+          && isJustificationListValid('personaje')
+          && isJustificationListValid('revolucion')
+          && isJustificationListValid('casper')
+          && isJustificationListValid('comefeas')
+          && isJustificationListValid('tonto')
+          && isJustificationListValid('correa')
+          && isMensajeVoteValid(changedKeys)
+          && isMemeVoteValid(changedKeys)
+          && isAnecdotaVoteValid(changedKeys)
+          && isFotoVoteValid(changedKeys)
+          && isVideoVoteValid(changedKeys)
+          && isPersonajeVoteValid(changedKeys)
+          && isRevolucionVoteValid(changedKeys)
+          && isCasperVoteValid(changedKeys)
+          && isComefeasVoteValid(changedKeys)
+          && isTontoVoteValid(changedKeys)
+          && isCorreaVoteValid(changedKeys);
       }
 
       allow get: if voteId == 'actual';

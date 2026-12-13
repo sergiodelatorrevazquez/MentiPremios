@@ -139,13 +139,19 @@ describe('los totales de la gala', () => {
     expect(Number(/changedKeys\.size\(\) == (\d+)/.exec(resumen)?.[1])).toBe(preguntas.length + 1);
   });
 
-  it('la lista blanca coincide con las opciones y el mapa agregado', () => {
-    const [, lista] = block('votes/{voteId}')
-      .match(/changedKeys\.hasOnly\(\[([\s\S]*?)\]\)/) ?? [];
+  it('acota los cambios a una opción por pregunta y las justificaciones', () => {
+    const resumen = block('votes/{voteId}');
 
-    const permitidos = (lista ?? '').match(/'([^']+)'/g)?.map((c) => c.slice(1, -1)) ?? [];
+    // El tamaño y la comprobación por grupo forman la lista blanca sin una
+    // expresión gigante que Firestore rechace al publicar las reglas.
+    expect(resumen).toContain('changedKeys.size() == 12');
+    expect(resumen).toContain("changedKeys.hasAny(['justifications'])");
 
-    expect(permitidos).toEqual([...opciones, 'justifications']);
+    const grupos = [...resumen.matchAll(/changedKeys\.hasAny\(\[([^\]]*)\]\)/g)]
+      .map(([, lista]) => (lista.match(/'([^']+)'/g) ?? []).map((c) => c.slice(1, -1)))
+      .filter((lista) => lista.length > 1);
+
+    expect(grupos).toEqual(preguntas.map((pregunta) => pregunta.opciones.map((opcion) => opcion.id)));
   });
 
   it('valida una lista acumulada y texto no vacío por pregunta', () => {
