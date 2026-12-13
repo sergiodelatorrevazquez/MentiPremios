@@ -17,7 +17,23 @@ const integrantesGrupo = [
   'Víctor',
 ];
 
-const textosPlaceholder = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosMensaje = [
+  '"Oye tú se nota que estabas gorda tienes que perder muchísimos kilos pedazo de puta chupasela a mi amigo con esa cara de cerda" - Fran sobre la muchcha que se comió Enrique, que entrenaba en el gimnasio de Jorge',
+  '"Maroto gordo si tuvieras el cerebro igual que la polla . Madremia" - Dani',
+  '"José es un cabronazo de novio , y de soltero eres un cachorro abandonado venga" - Dani',
+  '"Novea Jose encima con poca experiencia que le va a dar igual que te corras rápido o que no se te empalme" - Fran',
+  '"Estáis preparados para que migue venda su viaje del plaza a la casa como la mayor epopeya jamás contada" - Pablo, un día que hubo una buena tormenta',
+  '"El banquete es una rave" - Dani, sobre la boda de Álvaro con la alternativa',
+  '"Hay gustos y gustos, si al jose le gustan FEISIMAS, que se le va a hacer" - Víctor (eran mensajes separados pero los he juntado, Víctor aprende a escribir del tirón)',
+  '"Oye lo digo ya, primera y última vez q me tomáis por gilipollas y hoy porque me he contenido pero la próxima os pego una torta y me la suda quien haya sido y por muy amigo que sea" - Rodri, no hace falta el contexto',
+  '"No se Sergio loco pero yo había pensado el puerto que lo mismo conil se nos hace pesao y eso asiq a ver si el puerto o algo no se al final conil ya hemos estao y eso y no se lo mismo el puerto de Maria esa jajaja o puerto de Santa María creo que no se pero que se me había ocurrio de ir o algo al final conil Yoqse el Jose ya ha follado allí y eso jajaja q buena historia fue esa yo al final creo q se la inventaron el Miguel y esta gente pero no se al final como en el puerto podemos ir por eso del Jose q allí no ha follado todavía pues a ver se me había ocurrió de ir al puerto de María jajaja perdón de Santa María jaja a ver pues lo había pensado así y digo a ver que dice esta gente" - Raúl',
+  '"Porque se ríe el pelo nancy" - Dani'];
+
+const textosMeme = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosAnecdota = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosFoto = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosVideo = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosPersonaje = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
 
 function opcionesIntegrantes(questionId: QuestionId): Opcion[] {
   return integrantesGrupo.map((texto, index) => ({
@@ -26,8 +42,8 @@ function opcionesIntegrantes(questionId: QuestionId): Opcion[] {
   }));
 }
 
-function opcionesPlaceholder(questionId: QuestionId): Opcion[] {
-  return textosPlaceholder.map((texto, index) => ({
+function opcionesPlaceholder(questionId: QuestionId, textos: readonly string[]): Opcion[] {
+  return textos.map((texto, index) => ({
     id: `${questionId}-${index + 1}` as Opcion['id'],
     texto,
   }));
@@ -37,32 +53,32 @@ export const preguntas: Pregunta[] = [
   {
     id: QUESTION_IDS.mensaje,
     titulo: 'Mensaje del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.mensaje),
+    opciones: opcionesPlaceholder(QUESTION_IDS.mensaje, textosMensaje),
   },
   {
     id: QUESTION_IDS.meme,
     titulo: 'Meme del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.meme),
+    opciones: opcionesPlaceholder(QUESTION_IDS.meme, textosMeme),
   },
   {
     id: QUESTION_IDS.anecdota,
     titulo: 'Anécdota del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.anecdota),
+    opciones: opcionesPlaceholder(QUESTION_IDS.anecdota, textosAnecdota),
   },
   {
     id: QUESTION_IDS.foto,
     titulo: 'Foto del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.foto),
+    opciones: opcionesPlaceholder(QUESTION_IDS.foto, textosFoto),
   },
   {
     id: QUESTION_IDS.video,
     titulo: 'Video del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.video),
+    opciones: opcionesPlaceholder(QUESTION_IDS.video, textosVideo),
   },
   {
     id: QUESTION_IDS.personaje,
     titulo: 'Personaje secundario del Año',
-    opciones: opcionesPlaceholder(QUESTION_IDS.personaje),
+    opciones: opcionesPlaceholder(QUESTION_IDS.personaje, textosPersonaje),
   },
   {
     id: QUESTION_IDS.revolucion,
