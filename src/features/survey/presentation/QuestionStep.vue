@@ -217,6 +217,7 @@ function onGoBack() {
 
 .options-grid {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 24px;
 }
@@ -233,13 +234,6 @@ function onGoBack() {
 
 .justification-field {
   margin-top: 20px;
-}
-
-.options-grid--4,
-.options-grid--6,
-.options-grid--8,
-.options-grid--14 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .option-card {
@@ -418,10 +412,7 @@ function onGoBack() {
     width: 80px;
   }
 
-  .options-grid--4,
-  .options-grid--6,
-  .options-grid--8,
-  .options-grid--14 {
+  .options-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { preguntas } from '../../../src/features/survey/domain/questions';
 import { QUESTION_IDS, type Pregunta } from '../../../src/features/survey/domain/survey.types';
 
-/** Grid sizes the presentation layer knows how to lay out. */
-const SUPPORTED_OPTION_COUNTS = [4, 6, 8, 14];
 const INTEGRANTES_GRUPO = [
   'Ale',
   '"Álvaro"',
@@ -27,15 +25,6 @@ const PREMIOS_DE_GRUPO = [
   QUESTION_IDS.tonto,
   QUESTION_IDS.correa,
 ];
-const PREMIOS_CON_PLACEHOLDERS = [
-  QUESTION_IDS.mensaje,
-  QUESTION_IDS.meme,
-  QUESTION_IDS.anecdota,
-  QUESTION_IDS.foto,
-  QUESTION_IDS.video,
-  QUESTION_IDS.personaje,
-];
-
 const optionIdsOf = (pregunta: Pregunta) => pregunta.opciones.map((opcion) => opcion.id);
 
 describe('catálogo de preguntas', () => {
@@ -66,19 +55,6 @@ describe('catálogo de preguntas', () => {
       const pregunta = preguntas.find((item) => item.id === questionId)!;
 
       expect(pregunta.opciones.map((opcion) => opcion.texto)).toEqual(INTEGRANTES_GRUPO);
-    }
-  });
-
-  it('usa cuatro placeholders en los premios restantes', () => {
-    for (const questionId of PREMIOS_CON_PLACEHOLDERS) {
-      const pregunta = preguntas.find((item) => item.id === questionId)!;
-
-      expect(pregunta.opciones.map((opcion) => opcion.texto)).toEqual([
-        'Placeholder 1',
-        'Placeholder 2',
-        'Placeholder 3',
-        'Placeholder 4',
-      ]);
     }
   });
 
@@ -123,11 +99,10 @@ describe('catálogo de preguntas', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('mantiene el numero de opciones dentro de las retículas que la interfaz soporta', () => {
+  it('ofrece al menos dos opciones en cada pregunta', () => {
     const counts = preguntas.map((pregunta) => pregunta.opciones.length);
 
-    expect(Math.min(...counts)).toBeGreaterThanOrEqual(2);
-    expect(counts.every((count) => SUPPORTED_OPTION_COUNTS.includes(count))).toBe(true);
+    expect(counts.every((count) => count >= 2)).toBe(true);
   });
 
   it('deja las opciones provisionales sin contenido multimedia', () => {

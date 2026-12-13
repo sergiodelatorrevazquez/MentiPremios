@@ -185,7 +185,7 @@ describe('responsive shell', () => {
   it('keeps option cards tappable and action buttons stacked on mobile', () => {
     const questionStep = stylesheets['features/survey/presentation/QuestionStep.vue'];
     const mobileRules = parseRules(questionStep).filter((rule) => rule.media !== null);
-    const columns = (effectiveValue(questionStep, '.options-grid--8', 'grid-template-columns', 'mobile') ?? '').replace(/\s/g, '');
+    const columns = (effectiveValue(questionStep, '.options-grid', 'grid-template-columns', 'mobile') ?? '').replace(/\s/g, '');
 
     expect(columns).toMatch(/^(1fr|minmax\(0,1fr\))$/);
     expect(mobileRules.some((rule) => rule.selector.includes('.footer-actions') && /flex-direction:\s*column/.test(rule.declarations))).toBe(true);
@@ -257,6 +257,16 @@ describe('responsive markup', () => {
 
     expect(wrapper.find('.options-grid').classes()).toContain('options-grid--14');
     expect(wrapper.findAll('.option-card')).toHaveLength(14);
+  });
+
+  it('marks a 10-option question with its responsive grid class', () => {
+    const question = preguntas.find((item) => item.opciones.length === 10);
+    if (!question) throw new Error('Expected question with 10 options');
+
+    const wrapper = mount(QuestionStep, { props: { ...questionProps, question } });
+
+    expect(wrapper.find('.options-grid').classes()).toContain('options-grid--10');
+    expect(wrapper.findAll('.option-card')).toHaveLength(10);
   });
 
   it('announces the busy state while the final answer is being saved', () => {

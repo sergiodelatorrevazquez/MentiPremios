@@ -144,7 +144,7 @@ describe('los totales de la gala', () => {
 
     // El tamaño y la comprobación por grupo forman la lista blanca sin una
     // expresión gigante que Firestore rechace al publicar las reglas.
-    expect(resumen).toContain('changedKeys.size() == 12');
+    expect(resumen).toContain(`changedKeys.size() == ${preguntas.length + 1}`);
     expect(resumen).toContain("changedKeys.hasAny(['justifications'])");
 
     const grupos = [...resumen.matchAll(/changedKeys\.hasAny\(\[([^\]]*)\]\)/g)]

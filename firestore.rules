@@ -110,11 +110,20 @@ service cloud.firestore {
       }
 
       function isMensajeVoteValid(changedKeys) {
-        return changedKeys.hasAny(['mensaje-1', 'mensaje-2', 'mensaje-3', 'mensaje-4'])
+        return changedKeys.hasAny([
+            'mensaje-1', 'mensaje-2', 'mensaje-3', 'mensaje-4', 'mensaje-5',
+            'mensaje-6', 'mensaje-7', 'mensaje-8', 'mensaje-9', 'mensaje-10',
+          ])
           && isCounterIncrementValid(changedKeys, 'mensaje-1')
           && isCounterIncrementValid(changedKeys, 'mensaje-2')
           && isCounterIncrementValid(changedKeys, 'mensaje-3')
-          && isCounterIncrementValid(changedKeys, 'mensaje-4');
+          && isCounterIncrementValid(changedKeys, 'mensaje-4')
+          && isCounterIncrementValid(changedKeys, 'mensaje-5')
+          && isCounterIncrementValid(changedKeys, 'mensaje-6')
+          && isCounterIncrementValid(changedKeys, 'mensaje-7')
+          && isCounterIncrementValid(changedKeys, 'mensaje-8')
+          && isCounterIncrementValid(changedKeys, 'mensaje-9')
+          && isCounterIncrementValid(changedKeys, 'mensaje-10');
       }
 
       function isMemeVoteValid(changedKeys) {
@@ -126,11 +135,20 @@ service cloud.firestore {
       }
 
       function isAnecdotaVoteValid(changedKeys) {
-        return changedKeys.hasAny(['anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4'])
+        return changedKeys.hasAny([
+            'anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4', 'anecdota-5',
+            'anecdota-6', 'anecdota-7', 'anecdota-8', 'anecdota-9', 'anecdota-10',
+          ])
           && isCounterIncrementValid(changedKeys, 'anecdota-1')
           && isCounterIncrementValid(changedKeys, 'anecdota-2')
           && isCounterIncrementValid(changedKeys, 'anecdota-3')
-          && isCounterIncrementValid(changedKeys, 'anecdota-4');
+          && isCounterIncrementValid(changedKeys, 'anecdota-4')
+          && isCounterIncrementValid(changedKeys, 'anecdota-5')
+          && isCounterIncrementValid(changedKeys, 'anecdota-6')
+          && isCounterIncrementValid(changedKeys, 'anecdota-7')
+          && isCounterIncrementValid(changedKeys, 'anecdota-8')
+          && isCounterIncrementValid(changedKeys, 'anecdota-9')
+          && isCounterIncrementValid(changedKeys, 'anecdota-10');
       }
 
       function isFotoVoteValid(changedKeys) {

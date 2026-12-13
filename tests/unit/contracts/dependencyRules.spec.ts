@@ -69,7 +69,7 @@ function dependenciesOf(file: string): Dependency[] {
     const specifier = match[1] ?? match[2];
     if (!specifier) continue;
     found.push({
-      from: relative(srcRoot, file),
+      from: toPosixPath(relative(srcRoot, file)),
       specifier,
       target: specifier.startsWith('.') ? resolve(file, '..', specifier) : specifier,
     });
@@ -82,12 +82,28 @@ function describeDependency(dependency: Dependency): string {
   return `${dependency.from} -> ${dependency.specifier}`;
 }
 
+function toPosixPath(path: string): string {
+  return path.replace(/\\/g, '/');
+}
+
 function inside(target: string, layer: Layer): boolean {
-  return LAYERS[layer].some((root) => target === root || target.startsWith(`${root}/`));
+  const normalizedTarget = toPosixPath(target);
+
+  return LAYERS[layer].some((root) => {
+    const normalizedRoot = toPosixPath(root);
+
+    return normalizedTarget === normalizedRoot || normalizedTarget.startsWith(`${normalizedRoot}/`);
+  });
 }
 
 function insideAnyDomain(target: string): boolean {
-  return domainRoots.some((root) => target === root || target.startsWith(`${root}/`));
+  const normalizedTarget = toPosixPath(target);
+
+  return domainRoots.some((root) => {
+    const normalizedRoot = toPosixPath(root);
+
+    return normalizedTarget === normalizedRoot || normalizedTarget.startsWith(`${normalizedRoot}/`);
+  });
 }
 
 function anyLayer(target: string): Layer | undefined {
