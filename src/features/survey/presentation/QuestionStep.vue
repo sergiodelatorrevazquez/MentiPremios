@@ -144,7 +144,7 @@ function onGoBack() {
         class="field-label"
         :for="'justification-' + props.question.id"
       >
-        Justificación (obligatoria)
+        Justificación
       </label>
       <textarea
         :id="'justification-' + props.question.id"
@@ -237,7 +237,8 @@ function onGoBack() {
 
 .options-grid--4,
 .options-grid--6,
-.options-grid--8 {
+.options-grid--8,
+.options-grid--14 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -419,7 +420,8 @@ function onGoBack() {
 
   .options-grid--4,
   .options-grid--6,
-  .options-grid--8 {
+  .options-grid--8,
+  .options-grid--14 {
     grid-template-columns: minmax(0, 1fr);
   }
 

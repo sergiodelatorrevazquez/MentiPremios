@@ -15,6 +15,12 @@ export const CHART_COLOR_TOKENS = [
   '--chart-color-6',
   '--chart-color-7',
   '--chart-color-8',
+  '--chart-color-9',
+  '--chart-color-10',
+  '--chart-color-11',
+  '--chart-color-12',
+  '--chart-color-13',
+  '--chart-color-14',
 ] as const;
 
 export const FALLBACK_CHART_COLORS = [
@@ -26,14 +32,18 @@ export const FALLBACK_CHART_COLORS = [
   '#0f8a8a',
   '#7a5c00',
   '#5d6d7a',
+  '#e15759',
+  '#76b7b2',
+  '#59a14f',
+  '#edc949',
+  '#af7aa1',
+  '#ff9da7',
 ];
 
 /**
  * Un color por opción, en el orden en que aparecen en el catálogo.
  *
- * Se recyclean cuando una pregunta tiene más opciones que colores: la última
- * tarta solo tiene ocho y el catálogo más largo tiene ocho, pero el recycleo
- * evita que una opción nueva se quede sin color si mañana se añade una novena.
+ * Se reciclan si una pregunta supera las catorce opciones del catálogo actual.
  */
 export function chartColors(cantidad: number): string[] {
   const paleta = resolvePalette();

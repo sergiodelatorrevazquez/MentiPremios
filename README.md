@@ -2,7 +2,7 @@
 
 **MentiPremios** — *"Sin Mentirosas no hay Traidores"*
 
-Aplicación web para gestionar los premios anuales del grupo de amigos. Cada persona recibe una palabra secreta, responde a 10 preguntas con los candidatos de cada categoría, y todo se guarda en Firebase para la gala final.
+Aplicación web para gestionar los premios anuales del grupo de amigos. Cada persona recibe una palabra secreta, responde a 11 preguntas con los candidatos de cada categoría, y todo se guarda en Firebase para la gala final.
 
 Es una SPA estática: **no hay servidor**. El navegador habla directamente con Firestore, y la seguridad no está en un backend sino en `firestore.rules`, que deja leer una invitación concreta pero prohíbe enumerar la colección. Ver [docs/SECURITY.md](docs/SECURITY.md).
 
@@ -11,7 +11,7 @@ Es una SPA estática: **no hay servidor**. El navegador habla directamente con F
 ## ✨ Funcionalidades
 
 - **Acceso por palabra secreta** — cada participante tiene una clave única e intransferible
-- **10 categorías de premios** — desde "Tonto del Año" hasta "Correa del Año" (con sorpresa)
+- **11 categorías de premios** — desde "Mensaje del Año" hasta "Correa del Año"
 - **Soporte multimedia** — imágenes y vídeos en las opciones con visor a pantalla completa
 - **Progreso visual** — barra de progreso y navegación entre preguntas
 - **Respuesta única** — cada palabra secreta solo puede usarse una vez

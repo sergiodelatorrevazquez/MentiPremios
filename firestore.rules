@@ -14,9 +14,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Los campos que una escritura cambia de verdad, quitando los que vienen a
-    // `null` por no estar. Se declara aquí, al nivel del servicio y no dentro de
-    // un `match`, que es donde el lenguaje de reglas lo espera y donde queda
-    // disponible para cualquier documento sin repetirlo.
+    // `null` por no estar.
     function changed() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
@@ -26,79 +24,71 @@ service cloud.firestore {
       allow list: if false;
       allow create, delete: if false;
 
-      // Al votar se escribe, en el mismo documento, `voted` a true, un campo
-      // por pregunta con la opción elegida y el mapa de justificaciones.
-      // `diff` acota el cambio a esa lista
-      // exacta, así que no se pueden escribir campos inventados ni devolver
-      // una invitación ya votada a sin votar. El mapa debe contener únicamente
-      // justificaciones no vacías de preguntas conocidas.
-      //
-      // `admin` lo pone el organizador al crear la invitación y no lo toca
-      // nadie: como no está en la lista blanca, no se puede alterar con una
-      // llamada normal.
-      //
-      // La lista debe coincidir con `QUESTION_IDS`; el test de contrato de
-      // `firestore.rules` falla si se añade una pregunta y no se añade aquí.
       allow update: if resource.data.voted == false
         && request.resource.data.voted == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'voted',
-          'tonto',
-          'casper',
-          'comefeas',
-          'soltero',
-          'anecdota',
-          'meme',
           'mensaje',
+          'meme',
+          'anecdota',
           'foto',
           'video',
+          'personaje',
+          'revolucion',
+          'casper',
+          'comefeas',
+          'tonto',
           'correa',
           'justifications',
         ])
         && request.resource.data.justifications is map
         && request.resource.data.justifications.keys().hasOnly([
-          'tonto',
-          'casper',
-          'comefeas',
-          'soltero',
-          'anecdota',
-          'meme',
           'mensaje',
+          'meme',
+          'anecdota',
           'foto',
           'video',
+          'personaje',
+          'revolucion',
+          'casper',
+          'comefeas',
+          'tonto',
           'correa',
         ])
         && request.resource.data.justifications.keys().hasAll([
-          'tonto',
-          'casper',
-          'comefeas',
-          'soltero',
-          'anecdota',
-          'meme',
           'mensaje',
+          'meme',
+          'anecdota',
           'foto',
           'video',
+          'personaje',
+          'revolucion',
+          'casper',
+          'comefeas',
+          'tonto',
           'correa',
         ])
-        && request.resource.data.justifications.get('tonto', '') is string
-        && request.resource.data.justifications.get('casper', '') is string
-        && request.resource.data.justifications.get('comefeas', '') is string
-        && request.resource.data.justifications.get('soltero', '') is string
-        && request.resource.data.justifications.get('anecdota', '') is string
-        && request.resource.data.justifications.get('meme', '') is string
         && request.resource.data.justifications.get('mensaje', '') is string
+        && request.resource.data.justifications.get('meme', '') is string
+        && request.resource.data.justifications.get('anecdota', '') is string
         && request.resource.data.justifications.get('foto', '') is string
         && request.resource.data.justifications.get('video', '') is string
+        && request.resource.data.justifications.get('personaje', '') is string
+        && request.resource.data.justifications.get('revolucion', '') is string
+        && request.resource.data.justifications.get('casper', '') is string
+        && request.resource.data.justifications.get('comefeas', '') is string
+        && request.resource.data.justifications.get('tonto', '') is string
         && request.resource.data.justifications.get('correa', '') is string
-        && request.resource.data.justifications.get('tonto', '').matches('.*\\S.*')
-        && request.resource.data.justifications.get('casper', '').matches('.*\\S.*')
-        && request.resource.data.justifications.get('comefeas', '').matches('.*\\S.*')
-        && request.resource.data.justifications.get('soltero', '').matches('.*\\S.*')
-        && request.resource.data.justifications.get('anecdota', '').matches('.*\\S.*')
-        && request.resource.data.justifications.get('meme', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('mensaje', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('meme', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('anecdota', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('foto', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('video', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('personaje', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('revolucion', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('casper', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('comefeas', '').matches('.*\\S.*')
+        && request.resource.data.justifications.get('tonto', '').matches('.*\\S.*')
         && request.resource.data.justifications.get('correa', '').matches('.*\\S.*');
     }
 
@@ -122,44 +112,20 @@ service cloud.firestore {
       function isVoteUpdateValid(id) {
         let changedKeys = changed();
         return id == 'actual'
-          && changedKeys.size() == 11
+          && changedKeys.size() == 12
           && changedKeys.hasOnly([
-            'tonto-1',
-            'tonto-2',
-            'tonto-3',
-            'tonto-4',
-            'casper-1',
-            'casper-2',
-            'casper-3',
-            'casper-4',
-            'casper-5',
-            'casper-6',
-            'comefeas-1',
-            'comefeas-2',
-            'comefeas-3',
-            'comefeas-4',
-            'soltero-1',
-            'soltero-2',
-            'soltero-3',
-            'soltero-4',
-            'anecdota-1',
-            'anecdota-2',
-            'anecdota-3',
-            'anecdota-4',
-            'anecdota-5',
-            'anecdota-6',
-            'meme-1',
-            'meme-2',
-            'meme-3',
-            'meme-4',
-            'meme-5',
-            'meme-6',
-            'meme-7',
-            'meme-8',
             'mensaje-1',
             'mensaje-2',
             'mensaje-3',
             'mensaje-4',
+            'meme-1',
+            'meme-2',
+            'meme-3',
+            'meme-4',
+            'anecdota-1',
+            'anecdota-2',
+            'anecdota-3',
+            'anecdota-4',
             'foto-1',
             'foto-2',
             'foto-3',
@@ -168,93 +134,218 @@ service cloud.firestore {
             'video-2',
             'video-3',
             'video-4',
+            'personaje-1',
+            'personaje-2',
+            'personaje-3',
+            'personaje-4',
+            'revolucion-1',
+            'revolucion-2',
+            'revolucion-3',
+            'revolucion-4',
+            'revolucion-5',
+            'revolucion-6',
+            'revolucion-7',
+            'revolucion-8',
+            'revolucion-9',
+            'revolucion-10',
+            'revolucion-11',
+            'revolucion-12',
+            'revolucion-13',
+            'revolucion-14',
+            'casper-1',
+            'casper-2',
+            'casper-3',
+            'casper-4',
+            'casper-5',
+            'casper-6',
+            'casper-7',
+            'casper-8',
+            'casper-9',
+            'casper-10',
+            'casper-11',
+            'casper-12',
+            'casper-13',
+            'casper-14',
+            'comefeas-1',
+            'comefeas-2',
+            'comefeas-3',
+            'comefeas-4',
+            'comefeas-5',
+            'comefeas-6',
+            'comefeas-7',
+            'comefeas-8',
+            'comefeas-9',
+            'comefeas-10',
+            'comefeas-11',
+            'comefeas-12',
+            'comefeas-13',
+            'comefeas-14',
+            'tonto-1',
+            'tonto-2',
+            'tonto-3',
+            'tonto-4',
+            'tonto-5',
+            'tonto-6',
+            'tonto-7',
+            'tonto-8',
+            'tonto-9',
+            'tonto-10',
+            'tonto-11',
+            'tonto-12',
+            'tonto-13',
+            'tonto-14',
             'correa-1',
             'correa-2',
             'correa-3',
             'correa-4',
+            'correa-5',
+            'correa-6',
+            'correa-7',
+            'correa-8',
+            'correa-9',
+            'correa-10',
+            'correa-11',
+            'correa-12',
+            'correa-13',
+            'correa-14',
             'justifications',
           ])
           && request.resource.data.justifications is map
           && request.resource.data.justifications.keys().hasOnly([
-            'tonto',
-            'casper',
-            'comefeas',
-            'soltero',
-            'anecdota',
-            'meme',
             'mensaje',
+            'meme',
+            'anecdota',
             'foto',
             'video',
+            'personaje',
+            'revolucion',
+            'casper',
+            'comefeas',
+            'tonto',
             'correa',
           ])
           && request.resource.data.justifications.keys().hasAll([
-            'tonto',
-            'casper',
-            'comefeas',
-            'soltero',
-            'anecdota',
-            'meme',
             'mensaje',
+            'meme',
+            'anecdota',
             'foto',
             'video',
+            'personaje',
+            'revolucion',
+            'casper',
+            'comefeas',
+            'tonto',
             'correa',
           ])
-          && isJustificationListValid('tonto')
-          && isJustificationListValid('casper')
-          && isJustificationListValid('comefeas')
-          && isJustificationListValid('soltero')
-          && isJustificationListValid('anecdota')
-          && isJustificationListValid('meme')
           && isJustificationListValid('mensaje')
+          && isJustificationListValid('meme')
+          && isJustificationListValid('anecdota')
           && isJustificationListValid('foto')
           && isJustificationListValid('video')
+          && isJustificationListValid('personaje')
+          && isJustificationListValid('revolucion')
+          && isJustificationListValid('casper')
+          && isJustificationListValid('comefeas')
+          && isJustificationListValid('tonto')
           && isJustificationListValid('correa')
-          && changedKeys.hasAny(['tonto-1', 'tonto-2', 'tonto-3', 'tonto-4'])
-          && changedKeys.hasAny(['casper-1', 'casper-2', 'casper-3', 'casper-4', 'casper-5', 'casper-6'])
-          && changedKeys.hasAny(['comefeas-1', 'comefeas-2', 'comefeas-3', 'comefeas-4'])
-          && changedKeys.hasAny(['soltero-1', 'soltero-2', 'soltero-3', 'soltero-4'])
-          && changedKeys.hasAny(['anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4', 'anecdota-5', 'anecdota-6'])
-          && changedKeys.hasAny(['meme-1', 'meme-2', 'meme-3', 'meme-4', 'meme-5', 'meme-6', 'meme-7', 'meme-8'])
           && changedKeys.hasAny(['mensaje-1', 'mensaje-2', 'mensaje-3', 'mensaje-4'])
+          && changedKeys.hasAny(['meme-1', 'meme-2', 'meme-3', 'meme-4'])
+          && changedKeys.hasAny(['anecdota-1', 'anecdota-2', 'anecdota-3', 'anecdota-4'])
           && changedKeys.hasAny(['foto-1', 'foto-2', 'foto-3', 'foto-4'])
           && changedKeys.hasAny(['video-1', 'video-2', 'video-3', 'video-4'])
-          && changedKeys.hasAny(['correa-1', 'correa-2', 'correa-3', 'correa-4'])
-          && isCounterIncrementValid(changedKeys, 'tonto-1')
-          && isCounterIncrementValid(changedKeys, 'tonto-2')
-          && isCounterIncrementValid(changedKeys, 'tonto-3')
-          && isCounterIncrementValid(changedKeys, 'tonto-4')
-          && isCounterIncrementValid(changedKeys, 'casper-1')
-          && isCounterIncrementValid(changedKeys, 'casper-2')
-          && isCounterIncrementValid(changedKeys, 'casper-3')
-          && isCounterIncrementValid(changedKeys, 'casper-4')
-          && isCounterIncrementValid(changedKeys, 'casper-5')
-          && isCounterIncrementValid(changedKeys, 'casper-6')
-          && isCounterIncrementValid(changedKeys, 'comefeas-1')
-          && isCounterIncrementValid(changedKeys, 'comefeas-2')
-          && isCounterIncrementValid(changedKeys, 'comefeas-3')
-          && isCounterIncrementValid(changedKeys, 'comefeas-4')
-          && isCounterIncrementValid(changedKeys, 'soltero-1')
-          && isCounterIncrementValid(changedKeys, 'soltero-2')
-          && isCounterIncrementValid(changedKeys, 'soltero-3')
-          && isCounterIncrementValid(changedKeys, 'soltero-4')
-          && isCounterIncrementValid(changedKeys, 'anecdota-1')
-          && isCounterIncrementValid(changedKeys, 'anecdota-2')
-          && isCounterIncrementValid(changedKeys, 'anecdota-3')
-          && isCounterIncrementValid(changedKeys, 'anecdota-4')
-          && isCounterIncrementValid(changedKeys, 'anecdota-5')
-          && isCounterIncrementValid(changedKeys, 'anecdota-6')
-          && isCounterIncrementValid(changedKeys, 'meme-1')
-          && isCounterIncrementValid(changedKeys, 'meme-2')
-          && isCounterIncrementValid(changedKeys, 'meme-3')
-          && isCounterIncrementValid(changedKeys, 'meme-4')
-          && isCounterIncrementValid(changedKeys, 'meme-5')
-          && isCounterIncrementValid(changedKeys, 'meme-6')
-          && isCounterIncrementValid(changedKeys, 'meme-7')
-          && isCounterIncrementValid(changedKeys, 'meme-8')
+          && changedKeys.hasAny(['personaje-1', 'personaje-2', 'personaje-3', 'personaje-4'])
+          && changedKeys.hasAny([
+            'revolucion-1',
+            'revolucion-2',
+            'revolucion-3',
+            'revolucion-4',
+            'revolucion-5',
+            'revolucion-6',
+            'revolucion-7',
+            'revolucion-8',
+            'revolucion-9',
+            'revolucion-10',
+            'revolucion-11',
+            'revolucion-12',
+            'revolucion-13',
+            'revolucion-14',
+          ])
+          && changedKeys.hasAny([
+            'casper-1',
+            'casper-2',
+            'casper-3',
+            'casper-4',
+            'casper-5',
+            'casper-6',
+            'casper-7',
+            'casper-8',
+            'casper-9',
+            'casper-10',
+            'casper-11',
+            'casper-12',
+            'casper-13',
+            'casper-14',
+          ])
+          && changedKeys.hasAny([
+            'comefeas-1',
+            'comefeas-2',
+            'comefeas-3',
+            'comefeas-4',
+            'comefeas-5',
+            'comefeas-6',
+            'comefeas-7',
+            'comefeas-8',
+            'comefeas-9',
+            'comefeas-10',
+            'comefeas-11',
+            'comefeas-12',
+            'comefeas-13',
+            'comefeas-14',
+          ])
+          && changedKeys.hasAny([
+            'tonto-1',
+            'tonto-2',
+            'tonto-3',
+            'tonto-4',
+            'tonto-5',
+            'tonto-6',
+            'tonto-7',
+            'tonto-8',
+            'tonto-9',
+            'tonto-10',
+            'tonto-11',
+            'tonto-12',
+            'tonto-13',
+            'tonto-14',
+          ])
+          && changedKeys.hasAny([
+            'correa-1',
+            'correa-2',
+            'correa-3',
+            'correa-4',
+            'correa-5',
+            'correa-6',
+            'correa-7',
+            'correa-8',
+            'correa-9',
+            'correa-10',
+            'correa-11',
+            'correa-12',
+            'correa-13',
+            'correa-14',
+          ])
           && isCounterIncrementValid(changedKeys, 'mensaje-1')
           && isCounterIncrementValid(changedKeys, 'mensaje-2')
           && isCounterIncrementValid(changedKeys, 'mensaje-3')
           && isCounterIncrementValid(changedKeys, 'mensaje-4')
+          && isCounterIncrementValid(changedKeys, 'meme-1')
+          && isCounterIncrementValid(changedKeys, 'meme-2')
+          && isCounterIncrementValid(changedKeys, 'meme-3')
+          && isCounterIncrementValid(changedKeys, 'meme-4')
+          && isCounterIncrementValid(changedKeys, 'anecdota-1')
+          && isCounterIncrementValid(changedKeys, 'anecdota-2')
+          && isCounterIncrementValid(changedKeys, 'anecdota-3')
+          && isCounterIncrementValid(changedKeys, 'anecdota-4')
           && isCounterIncrementValid(changedKeys, 'foto-1')
           && isCounterIncrementValid(changedKeys, 'foto-2')
           && isCounterIncrementValid(changedKeys, 'foto-3')
@@ -263,13 +354,82 @@ service cloud.firestore {
           && isCounterIncrementValid(changedKeys, 'video-2')
           && isCounterIncrementValid(changedKeys, 'video-3')
           && isCounterIncrementValid(changedKeys, 'video-4')
+          && isCounterIncrementValid(changedKeys, 'personaje-1')
+          && isCounterIncrementValid(changedKeys, 'personaje-2')
+          && isCounterIncrementValid(changedKeys, 'personaje-3')
+          && isCounterIncrementValid(changedKeys, 'personaje-4')
+          && isCounterIncrementValid(changedKeys, 'revolucion-1')
+          && isCounterIncrementValid(changedKeys, 'revolucion-2')
+          && isCounterIncrementValid(changedKeys, 'revolucion-3')
+          && isCounterIncrementValid(changedKeys, 'revolucion-4')
+          && isCounterIncrementValid(changedKeys, 'revolucion-5')
+          && isCounterIncrementValid(changedKeys, 'revolucion-6')
+          && isCounterIncrementValid(changedKeys, 'revolucion-7')
+          && isCounterIncrementValid(changedKeys, 'revolucion-8')
+          && isCounterIncrementValid(changedKeys, 'revolucion-9')
+          && isCounterIncrementValid(changedKeys, 'revolucion-10')
+          && isCounterIncrementValid(changedKeys, 'revolucion-11')
+          && isCounterIncrementValid(changedKeys, 'revolucion-12')
+          && isCounterIncrementValid(changedKeys, 'revolucion-13')
+          && isCounterIncrementValid(changedKeys, 'revolucion-14')
+          && isCounterIncrementValid(changedKeys, 'casper-1')
+          && isCounterIncrementValid(changedKeys, 'casper-2')
+          && isCounterIncrementValid(changedKeys, 'casper-3')
+          && isCounterIncrementValid(changedKeys, 'casper-4')
+          && isCounterIncrementValid(changedKeys, 'casper-5')
+          && isCounterIncrementValid(changedKeys, 'casper-6')
+          && isCounterIncrementValid(changedKeys, 'casper-7')
+          && isCounterIncrementValid(changedKeys, 'casper-8')
+          && isCounterIncrementValid(changedKeys, 'casper-9')
+          && isCounterIncrementValid(changedKeys, 'casper-10')
+          && isCounterIncrementValid(changedKeys, 'casper-11')
+          && isCounterIncrementValid(changedKeys, 'casper-12')
+          && isCounterIncrementValid(changedKeys, 'casper-13')
+          && isCounterIncrementValid(changedKeys, 'casper-14')
+          && isCounterIncrementValid(changedKeys, 'comefeas-1')
+          && isCounterIncrementValid(changedKeys, 'comefeas-2')
+          && isCounterIncrementValid(changedKeys, 'comefeas-3')
+          && isCounterIncrementValid(changedKeys, 'comefeas-4')
+          && isCounterIncrementValid(changedKeys, 'comefeas-5')
+          && isCounterIncrementValid(changedKeys, 'comefeas-6')
+          && isCounterIncrementValid(changedKeys, 'comefeas-7')
+          && isCounterIncrementValid(changedKeys, 'comefeas-8')
+          && isCounterIncrementValid(changedKeys, 'comefeas-9')
+          && isCounterIncrementValid(changedKeys, 'comefeas-10')
+          && isCounterIncrementValid(changedKeys, 'comefeas-11')
+          && isCounterIncrementValid(changedKeys, 'comefeas-12')
+          && isCounterIncrementValid(changedKeys, 'comefeas-13')
+          && isCounterIncrementValid(changedKeys, 'comefeas-14')
+          && isCounterIncrementValid(changedKeys, 'tonto-1')
+          && isCounterIncrementValid(changedKeys, 'tonto-2')
+          && isCounterIncrementValid(changedKeys, 'tonto-3')
+          && isCounterIncrementValid(changedKeys, 'tonto-4')
+          && isCounterIncrementValid(changedKeys, 'tonto-5')
+          && isCounterIncrementValid(changedKeys, 'tonto-6')
+          && isCounterIncrementValid(changedKeys, 'tonto-7')
+          && isCounterIncrementValid(changedKeys, 'tonto-8')
+          && isCounterIncrementValid(changedKeys, 'tonto-9')
+          && isCounterIncrementValid(changedKeys, 'tonto-10')
+          && isCounterIncrementValid(changedKeys, 'tonto-11')
+          && isCounterIncrementValid(changedKeys, 'tonto-12')
+          && isCounterIncrementValid(changedKeys, 'tonto-13')
+          && isCounterIncrementValid(changedKeys, 'tonto-14')
           && isCounterIncrementValid(changedKeys, 'correa-1')
           && isCounterIncrementValid(changedKeys, 'correa-2')
           && isCounterIncrementValid(changedKeys, 'correa-3')
-          && isCounterIncrementValid(changedKeys, 'correa-4');
+          && isCounterIncrementValid(changedKeys, 'correa-4')
+          && isCounterIncrementValid(changedKeys, 'correa-5')
+          && isCounterIncrementValid(changedKeys, 'correa-6')
+          && isCounterIncrementValid(changedKeys, 'correa-7')
+          && isCounterIncrementValid(changedKeys, 'correa-8')
+          && isCounterIncrementValid(changedKeys, 'correa-9')
+          && isCounterIncrementValid(changedKeys, 'correa-10')
+          && isCounterIncrementValid(changedKeys, 'correa-11')
+          && isCounterIncrementValid(changedKeys, 'correa-12')
+          && isCounterIncrementValid(changedKeys, 'correa-13')
+          && isCounterIncrementValid(changedKeys, 'correa-14');
       }
 
-      // Los totales son agregados, así que se lee solo el documento fijo.
       allow get: if voteId == 'actual';
       allow list: if false;
       allow create, delete: if false;

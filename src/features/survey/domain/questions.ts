@@ -1,113 +1,92 @@
-import { QUESTION_IDS, type Pregunta } from './survey.types';
-import { MULTIMEDIA_ASSET_PATHS, resolveMultimediaAsset } from './multimediaRegistry';
+import { QUESTION_IDS, type Opcion, type Pregunta, type QuestionId } from './survey.types';
+
+const integrantesGrupo = [
+  'Ale',
+  '"Álvaro"',
+  'Dani',
+  'Enrique',
+  'Fran',
+  'Jorge',
+  'Maroto',
+  'Miguel',
+  'Pablo',
+  'Raúl',
+  'Rodri',
+  'Sergiodltv',
+  'Sergio Reyes',
+  'Víctor',
+];
+
+const textosPlaceholder = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+
+function opcionesIntegrantes(questionId: QuestionId): Opcion[] {
+  return integrantesGrupo.map((texto, index) => ({
+    id: `${questionId}-${index + 1}` as Opcion['id'],
+    texto,
+  }));
+}
+
+function opcionesPlaceholder(questionId: QuestionId): Opcion[] {
+  return textosPlaceholder.map((texto, index) => ({
+    id: `${questionId}-${index + 1}` as Opcion['id'],
+    texto,
+  }));
+}
 
 export const preguntas: Pregunta[] = [
   {
-    id: QUESTION_IDS.tonto,
-    titulo: 'Tonto del Año',
-    opciones: [
-      { id: 'tonto-1', texto: 'Miguel' },
-      { id: 'tonto-2', texto: 'Pablo' },
-      { id: 'tonto-3', texto: 'Dani' },
-      { id: 'tonto-4', texto: 'Maroto' },
-    ],
-  },
-  {
-    id: QUESTION_IDS.casper,
-    titulo: 'Casper del Año',
-    opciones: [
-      { id: 'casper-1', texto: 'Raúl' },
-      { id: 'casper-2', texto: 'Jorge' },
-      { id: 'casper-3', texto: 'Dani' },
-      { id: 'casper-4', texto: 'Jose Álvaro' },
-      { id: 'casper-5', texto: 'Pablo' },
-      { id: 'casper-6', texto: 'Víctor' },
-    ],
-  },
-  {
-    id: QUESTION_IDS.comefeas,
-    titulo: 'Comefeas del Año',
-    opciones: [
-      { id: 'comefeas-1', texto: 'Fran' },
-      { id: 'comefeas-2', texto: 'Maroto' },
-      { id: 'comefeas-3', texto: 'Dani' },
-      { id: 'comefeas-4', texto: 'Enrique' },
-    ],
-  },
-  {
-    id: QUESTION_IDS.soltero,
-    titulo: 'Soltero del Año',
-    opciones: [
-      { id: 'soltero-1', texto: 'Sergio Reyes' },
-      { id: 'soltero-2', texto: 'Ale' },
-      { id: 'soltero-3', texto: 'Maroto' },
-      { id: 'soltero-4', texto: 'Dani' },
-    ],
-  },
-  {
-    id: QUESTION_IDS.anecdota,
-    titulo: 'Anécdota del Año',
-    opciones: [
-      { id: 'anecdota-1', texto: 'La quedada de verano' },
-      { id: 'anecdota-2', texto: 'La cena de Navidad' },
-      { id: 'anecdota-3', texto: 'El finde en el pueblo' },
-      { id: 'anecdota-4', texto: 'El viaje de cumpleaños' },
-      { id: 'anecdota-5', texto: 'Las quedadas de平时的' },
-      { id: 'anecdota-6', texto: 'Otro momento' },
-    ],
+    id: QUESTION_IDS.mensaje,
+    titulo: 'Mensaje del Año',
+    opciones: opcionesPlaceholder(QUESTION_IDS.mensaje),
   },
   {
     id: QUESTION_IDS.meme,
     titulo: 'Meme del Año',
-    opciones: [
-      { id: 'meme-1', texto: 'Cuando apareció el nuevo miembro' },
-      { id: 'meme-2', texto: 'La drama de wasap' },
-      { id: 'meme-3', texto: 'El cambio de grupo' },
-      { id: 'meme-4', texto: 'La nueva normativa' },
-      { id: 'meme-5', texto: 'El secreto que se reveló' },
-      { id: 'meme-6', texto: 'La sorpresa organizada' },
-      { id: 'meme-7', texto: 'El cambio de líder' },
-      { id: 'meme-8', texto: 'Otro' },
-    ],
+    opciones: opcionesPlaceholder(QUESTION_IDS.meme),
   },
   {
-    id: QUESTION_IDS.mensaje,
-    titulo: 'Mensaje del Año',
-    opciones: [
-      { id: 'mensaje-1', texto: '1', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.mensaje1, 'Mensaje 1') },
-      { id: 'mensaje-2', texto: '2', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.mensaje2, 'Mensaje 2') },
-      { id: 'mensaje-3', texto: '3', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.mensaje3, 'Mensaje 3') },
-      { id: 'mensaje-4', texto: '4', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.mensaje4, 'Mensaje 4') },
-    ],
+    id: QUESTION_IDS.anecdota,
+    titulo: 'Anécdota del Año',
+    opciones: opcionesPlaceholder(QUESTION_IDS.anecdota),
   },
   {
     id: QUESTION_IDS.foto,
     titulo: 'Foto del Año',
-    opciones: [
-      { id: 'foto-1', texto: '1', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.foto1, 'Foto 1') },
-      { id: 'foto-2', texto: '2', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.foto2, 'Foto 2') },
-      { id: 'foto-3', texto: '3', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.foto3, 'Foto 3') },
-      { id: 'foto-4', texto: '4', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.foto4, 'Foto 4') },
-    ],
+    opciones: opcionesPlaceholder(QUESTION_IDS.foto),
   },
   {
     id: QUESTION_IDS.video,
     titulo: 'Video del Año',
-    opciones: [
-      { id: 'video-1', texto: '1', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.video1, 'Video 1') },
-      { id: 'video-2', texto: '2', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.video2, 'Video 2') },
-      { id: 'video-3', texto: '3', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.video3, 'Video 3') },
-      { id: 'video-4', texto: '4', multimedia: resolveMultimediaAsset(MULTIMEDIA_ASSET_PATHS.video4, 'Video 4') },
-    ],
+    opciones: opcionesPlaceholder(QUESTION_IDS.video),
+  },
+  {
+    id: QUESTION_IDS.personaje,
+    titulo: 'Personaje secundario del Año',
+    opciones: opcionesPlaceholder(QUESTION_IDS.personaje),
+  },
+  {
+    id: QUESTION_IDS.revolucion,
+    titulo: 'Revolución del Año',
+    opciones: opcionesIntegrantes(QUESTION_IDS.revolucion),
+  },
+  {
+    id: QUESTION_IDS.casper,
+    titulo: 'Casper del Año',
+    opciones: opcionesIntegrantes(QUESTION_IDS.casper),
+  },
+  {
+    id: QUESTION_IDS.comefeas,
+    titulo: 'Comefeas del Año',
+    opciones: opcionesIntegrantes(QUESTION_IDS.comefeas),
+  },
+  {
+    id: QUESTION_IDS.tonto,
+    titulo: 'Tonto del Año',
+    opciones: opcionesIntegrantes(QUESTION_IDS.tonto),
   },
   {
     id: QUESTION_IDS.correa,
     titulo: 'Correa del Año',
-    opciones: [
-      { id: 'correa-1', texto: 'Miguel' },
-      { id: 'correa-2', texto: 'Miguel' },
-      { id: 'correa-3', texto: 'Miguel' },
-      { id: 'correa-4', texto: 'Miguel' },
-    ],
+    opciones: opcionesIntegrantes(QUESTION_IDS.correa),
   },
 ];

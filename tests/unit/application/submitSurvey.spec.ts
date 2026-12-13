@@ -110,7 +110,7 @@ describe('envío correcto', () => {
     expect(persist).not.toHaveBeenCalled();
   });
 
-  it('acepta las diez preguntas reales del catálogo', async () => {
+  it('acepta las once preguntas reales del catálogo', async () => {
     const respuestas = Object.fromEntries(
       preguntasReales.map((pregunta) => [pregunta.id, pregunta.opciones[0].id]),
     );

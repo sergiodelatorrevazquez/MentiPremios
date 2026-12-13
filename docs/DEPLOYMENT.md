@@ -29,6 +29,11 @@ siempre con «la palabra secreta es incorrecta».
 
 ## Dejar listo una gala nueva
 
+Este catálogo cambia las categorías y los identificadores de opciones. Antes de
+abrir una nueva votación, reinicia `votes/actual` y deja cada invitación con
+solo `voted: false`; los votos y justificaciones de la edición anterior no son
+compatibles con esta lista.
+
 La colección `codes` tiene un documento por persona, y el ID **es** la palabra
 secreta. Antes de una gala, cada documento debe estar reducido a un campo:
 
@@ -85,7 +90,7 @@ con «su palabra ya está usada», y lo que hay que hacer es borrar el `voted: t
 de esa invitación y dejar que vuelva a votar.
 
 Para comprobar que está bien, basta con enviar un voto de prueba y mirar que en
-el documento aparecen los diez contadores con un `1` y una justificación en
+el documento aparecen los once contadores con un `1` y una justificación en
 cada lista.
 
 ## Marcar la palabra del organizador

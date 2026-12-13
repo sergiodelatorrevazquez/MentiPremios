@@ -252,11 +252,11 @@ describe('responsive markup', () => {
   };
 
   it('marks a question with many options so the grid can collapse on mobile', () => {
-    const crowded = preguntas.find((question) => question.opciones.length === 8)!;
+    const crowded = preguntas.find((question) => question.opciones.length === 14)!;
     const wrapper = mount(QuestionStep, { props: { ...questionProps, question: crowded } });
 
-    expect(wrapper.find('.options-grid').classes()).toContain('options-grid--8');
-    expect(wrapper.findAll('.option-card')).toHaveLength(8);
+    expect(wrapper.find('.options-grid').classes()).toContain('options-grid--14');
+    expect(wrapper.findAll('.option-card')).toHaveLength(14);
   });
 
   it('announces the busy state while the final answer is being saved', () => {

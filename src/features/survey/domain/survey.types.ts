@@ -1,15 +1,16 @@
 export type Paso = 'login' | 'welcome' | 'questions' | 'done';
 
 export const QUESTION_IDS = {
-  tonto: 'tonto',
-  casper: 'casper',
-  comefeas: 'comefeas',
-  soltero: 'soltero',
-  anecdota: 'anecdota',
-  meme: 'meme',
   mensaje: 'mensaje',
+  meme: 'meme',
+  anecdota: 'anecdota',
   foto: 'foto',
   video: 'video',
+  personaje: 'personaje',
+  revolucion: 'revolucion',
+  casper: 'casper',
+  comefeas: 'comefeas',
+  tonto: 'tonto',
   correa: 'correa',
 } as const;
 

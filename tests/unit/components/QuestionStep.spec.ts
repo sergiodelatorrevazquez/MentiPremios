@@ -44,7 +44,7 @@ function preguntaConVideo(): Pregunta {
       ? {
         ...option,
         multimedia: {
-          ...option.multimedia!,
+          tipo: 'video' as const,
           src: '/assets/video.mp4',
           alt: 'Video 1',
           unavailable: false,
@@ -79,7 +79,7 @@ describe('QuestionStep', () => {
     it('indica la posición dentro de la encuesta y el progreso', () => {
       const wrapper = mountQuestionStep({ currentQuestionIndex: 3, progress: 40 });
 
-      expect(wrapper.text()).toContain('Pregunta 4 de 10');
+      expect(wrapper.text()).toContain(`Pregunta 4 de ${TOTAL}`);
       expect(wrapper.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('40');
       expect(wrapper.find('.progress-bar-fill').attributes('style')).toContain('40%');
     });
@@ -91,7 +91,8 @@ describe('QuestionStep', () => {
       expect(justification.element.value).toBe('Porque sí.');
       expect(justification.attributes('required')).toBeDefined();
       expect(justification.attributes('aria-required')).toBe('true');
-      expect(wrapper.find('label[for="justification-tonto"]').text()).toContain('obligatoria');
+      expect(wrapper.find(`label[for="justification-${preguntas[0].id}"]`).text())
+        .toBe('Justificación');
       expect(wrapper.find('.justification-field').element.compareDocumentPosition(
         wrapper.find('.footer').element,
       ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -120,7 +121,21 @@ describe('QuestionStep', () => {
     });
 
     it('usa la imagen de reserva cuando el multimedia no está disponible', () => {
-      const question = preguntas.find((q) => q.id === 'foto')!;
+      const foto = preguntas.find((q) => q.id === 'foto')!;
+      const question = {
+        ...foto,
+        opciones: foto.opciones.map((option, index) => (index === 0
+          ? {
+            ...option,
+            multimedia: {
+              tipo: 'imagen' as const,
+              src: '/media-unavailable.svg',
+              alt: 'Foto 1 (recurso no disponible)',
+              unavailable: true,
+            },
+          }
+          : option)),
+      };
       const wrapper = mountQuestionStep({ question });
       const imagen = wrapper.find('.option-media-thumbnail');
 

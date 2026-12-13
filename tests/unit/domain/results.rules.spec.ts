@@ -128,7 +128,7 @@ describe('resultados de la encuesta entera', () => {
   it('deduce el número de personas de los contadores de una pregunta', () => {
     // No hay un contador global en el documento: sale de los votos reales, así
     // que no puede desincronizarse del número de encuestas guardadas.
-    const resumen: ResumenVotos = { 'tonto-1': 5, 'tonto-2': 2 };
+    const resumen: ResumenVotos = { 'mensaje-1': 5, 'mensaje-2': 2 };
 
     expect(contarParticipantes(preguntas, resumen)).toBe(7);
   });

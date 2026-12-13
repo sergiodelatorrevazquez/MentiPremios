@@ -7,16 +7,11 @@ import { MULTIMEDIA_ASSET_PATHS, multimediaAssetRegistry } from '../../../src/fe
 const workspaceRoot = resolve(__dirname, '../../../');
 
 describe('multimedia asset fallback', () => {
-  it('uses the controlled placeholder for assets missing from the catalog', () => {
-    const missingOptions = preguntas
-      .flatMap((question) => question.opciones)
-      .filter((option) => option.multimedia?.unavailable);
+  it('keeps temporary survey options free of multimedia', () => {
+    const mediaOptions = preguntas.flatMap((question) => question.opciones)
+      .filter((option) => option.multimedia);
 
-    expect(missingOptions).toHaveLength(11);
-    expect(missingOptions.every((option) => (
-      option.multimedia?.src === '/media-unavailable.svg'
-      && option.multimedia.alt?.includes('recurso no disponible')
-    ))).toBe(true);
+    expect(mediaOptions).toHaveLength(0);
   });
 
   it('never exposes multimedia options with an undefined source', () => {
@@ -30,28 +25,21 @@ describe('multimedia asset fallback', () => {
     const registeredPaths = Object.keys(multimediaAssetRegistry);
     expect(registeredPaths.sort()).toEqual(Object.values(MULTIMEDIA_ASSET_PATHS).sort());
 
-    for (const option of preguntas.flatMap((question) => question.opciones)) {
-      const media = option.multimedia;
-      if (!media) continue;
-
+    for (const media of Object.values(multimediaAssetRegistry)) {
       expect(['imagen', 'video']).toContain(media.tipo);
-      expect(media.alt?.trim().length).toBeGreaterThan(0);
       expect(media.src.trim().length).toBeGreaterThan(0);
-
-      const entry = Object.values(multimediaAssetRegistry)
-        .find((registryEntry) => registryEntry.assetPath === media.assetPath);
-      expect(entry).toBeDefined();
+      expect(existsSync(resolve(workspaceRoot, media.assetPath))).toBe(true);
 
       if (media.unavailable) {
-        expect(existsSync(resolve(workspaceRoot, media.assetPath ?? ''))).toBe(true);
+        expect(media.assetPath).toBe('public/media-unavailable.svg');
         expect(media.src).toBe('/media-unavailable.svg');
-      } else {
-        expect(media.assetPath).toMatch(/^src\/assets\//);
-        expect(existsSync(resolve(workspaceRoot, media.assetPath ?? ''))).toBe(true);
-        expect(media.src).toMatch(/^\/(src\/assets\/.+\.(jpg|mp4)|assets\/.+\.[a-f0-9]+\.(jpg|mp4))$/);
-        expect(media.assetPath)
-          .toMatch(media.tipo === 'imagen' ? /\.(jpg|png|webp)$/ : /\.(mp4|webm|mov)$/);
+        continue;
       }
+
+      expect(media.assetPath).toMatch(/^src\/assets\//);
+      expect(media.src).toMatch(/^\/(src\/assets\/.+\.(jpg|mp4)|assets\/.+\.[a-f0-9]+\.(jpg|mp4))$/);
+      expect(media.assetPath)
+        .toMatch(media.tipo === 'imagen' ? /\.(jpg|png|webp)$/ : /\.(mp4|webm|mov)$/);
     }
   });
 

@@ -1,5 +1,5 @@
 import { config, flushPromises, mount } from '@vue/test-utils';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import App from '../../src/app/App.vue';
 import { APP_SERVICES_KEY, type AppServices } from '../../src/app/bootstrap';
 import { InvitationAlreadyUsedError, InvalidInvitationError } from '../../src/features/survey/application/errors';
@@ -10,6 +10,28 @@ import { logger, type LogEntry } from '../../src/infrastructure/logging/logger';
 import { metrics } from '../../src/infrastructure/metrics/metrics';
 
 const entries: LogEntry[] = [];
+let restoreMultimediaFixture: (() => void) | undefined;
+
+function attachMultimediaFixture(unavailable = false) {
+  const option = preguntas[0].opciones[0];
+  const original = option.multimedia;
+
+  option.multimedia = {
+    tipo: 'imagen',
+    src: unavailable ? '/media-unavailable.svg' : '/assets/foto-1.jpg',
+    alt: 'Imagen de prueba',
+    unavailable,
+  };
+  restoreMultimediaFixture = () => {
+    if (original) option.multimedia = original;
+    else delete option.multimedia;
+  };
+}
+
+afterEach(() => {
+  restoreMultimediaFixture?.();
+  restoreMultimediaFixture = undefined;
+});
 
 const mockAppServices: AppServices = {
   validateInvitation: vi.fn().mockResolvedValue({
@@ -260,7 +282,7 @@ describe('App - Questions', () => {
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Siempre llega tarde.');
 
     // Las dos respuestas previas siguen ahí: el envío final las lleva.
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -283,19 +305,19 @@ describe('App - Questions', () => {
     // Se avanza solo una vez para no volver a elegir la primera opción de la pregunta 1.
     await continuarPregunta(wrapper);
 
-    for (let index = 1; index < 10; index++) {
+    for (let index = 1; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
 
-    expect(vi.mocked(mockAppServices.submitSurvey).mock.calls[0][0].answers.tonto).toBe('tonto-3');
+    expect(vi.mocked(mockAppServices.submitSurvey).mock.calls[0][0].answers.mensaje).toBe('mensaje-3');
   });
 
   it('envía exactamente el payload con invitación, respuestas y justificaciones', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let questionIndex = 0; questionIndex < 10; questionIndex++) {
+    for (let questionIndex = 0; questionIndex < preguntas.length; questionIndex++) {
       if (questionIndex === 0) {
         await wrapper.find('textarea').setValue('Porque siempre llega tarde.');
       }
@@ -313,37 +335,39 @@ describe('App - Questions', () => {
       invitationId: 'secreta-123',
       questions: preguntas,
       answers: {
-        tonto: 'tonto-1',
-        casper: 'casper-1',
-        comefeas: 'comefeas-1',
-        soltero: 'soltero-1',
-        anecdota: 'anecdota-1',
-        meme: 'meme-1',
         mensaje: 'mensaje-1',
+        meme: 'meme-1',
+        anecdota: 'anecdota-1',
         foto: 'foto-1',
         video: 'video-1',
+        personaje: 'personaje-1',
+        revolucion: 'revolucion-1',
+        casper: 'casper-1',
+        comefeas: 'comefeas-1',
+        tonto: 'tonto-1',
         correa: 'correa-1',
       },
       justifications: {
-        tonto: 'Porque siempre llega tarde.',
-        casper: 'Justificación para la prueba.',
-        comefeas: 'Justificación para la prueba.',
-        soltero: 'Justificación para la prueba.',
-        anecdota: 'Justificación para la prueba.',
+        mensaje: 'Porque siempre llega tarde.',
         meme: 'Justificación para la prueba.',
-        mensaje: 'Justificación para la prueba.',
+        anecdota: 'Justificación para la prueba.',
         foto: 'Justificación para la prueba.',
         video: 'Justificación para la prueba.',
+        personaje: 'Justificación para la prueba.',
+        revolucion: 'Justificación para la prueba.',
+        casper: 'Justificación para la prueba.',
+        comefeas: 'Justificación para la prueba.',
+        tonto: 'Justificación para la prueba.',
         correa: 'Justificación para la prueba.',
       },
     });
   });
 
-  it('envía las diez respuestas y ningún campo de más', async () => {
+  it('envía las once respuestas y ningún campo de más', async () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let questionIndex = 0; questionIndex < 10; questionIndex++) {
+    for (let questionIndex = 0; questionIndex < preguntas.length; questionIndex++) {
       await wrapper.findAll('.option-card')[1].trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -352,29 +376,31 @@ describe('App - Questions', () => {
 
     expect(Object.keys(payload).sort())
       .toEqual(['answers', 'invitationId', 'justifications', 'questions']);
-    expect(Object.keys(payload.answers)).toHaveLength(10);
+    expect(Object.keys(payload.answers)).toHaveLength(preguntas.length);
     expect(payload.answers).toEqual({
-      tonto: 'tonto-2',
-      casper: 'casper-2',
-      comefeas: 'comefeas-2',
-      soltero: 'soltero-2',
-      anecdota: 'anecdota-2',
-      meme: 'meme-2',
       mensaje: 'mensaje-2',
+      meme: 'meme-2',
+      anecdota: 'anecdota-2',
       foto: 'foto-2',
       video: 'video-2',
+      personaje: 'personaje-2',
+      revolucion: 'revolucion-2',
+      casper: 'casper-2',
+      comefeas: 'comefeas-2',
+      tonto: 'tonto-2',
       correa: 'correa-2',
     });
     expect(payload.justifications).toEqual({
-      tonto: 'Justificación para la prueba.',
-      casper: 'Justificación para la prueba.',
-      comefeas: 'Justificación para la prueba.',
-      soltero: 'Justificación para la prueba.',
-      anecdota: 'Justificación para la prueba.',
-      meme: 'Justificación para la prueba.',
       mensaje: 'Justificación para la prueba.',
+      meme: 'Justificación para la prueba.',
+      anecdota: 'Justificación para la prueba.',
       foto: 'Justificación para la prueba.',
       video: 'Justificación para la prueba.',
+      personaje: 'Justificación para la prueba.',
+      revolucion: 'Justificación para la prueba.',
+      casper: 'Justificación para la prueba.',
+      comefeas: 'Justificación para la prueba.',
+      tonto: 'Justificación para la prueba.',
       correa: 'Justificación para la prueba.',
     });
   });
@@ -386,7 +412,7 @@ describe('App - Questions', () => {
     const opciones = wrapper.findAll('.option-card');
     if (opciones.length === 0) return;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < preguntas.length; i++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -406,7 +432,7 @@ describe('App - Questions', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let questionIndex = 0; questionIndex < 9; questionIndex++) {
+    for (let questionIndex = 0; questionIndex < preguntas.length - 1; questionIndex++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -433,7 +459,7 @@ describe('App - Questions', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -484,14 +510,10 @@ describe('App - Visor multimedia de respuestas', () => {
   });
 
   it('abre y cierra el visor de una imagen al tocar la miniatura', async () => {
+    attachMultimediaFixture();
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
-    for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
-      await wrapper.find('.option-card').trigger('click');
-      await continuarPregunta(wrapper);
-    }
-
     await wrapper.find('.option-media-viewer').trigger('click');
 
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
@@ -502,14 +524,10 @@ describe('App - Visor multimedia de respuestas', () => {
   });
 
   it('abrir la miniatura no selecciona la opción', async () => {
+    attachMultimediaFixture();
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
-    for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
-      await wrapper.find('.option-card').trigger('click');
-      await continuarPregunta(wrapper);
-    }
-
     const multimediaOption = wrapper.find('.option-card');
     expect(multimediaOption.classes()).not.toContain('option-card--selected');
 
@@ -521,14 +539,10 @@ describe('App - Visor multimedia de respuestas', () => {
   });
 
   it('permite seleccionar la opción tocando la tarjeta después de cerrar el visor', async () => {
+    attachMultimediaFixture();
     const wrapper = mount(App);
 
     await loginAndStart(wrapper);
-    for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
-      await wrapper.find('.option-card').trigger('click');
-      await continuarPregunta(wrapper);
-    }
-
     await wrapper.find('.option-media-viewer').trigger('click');
     await wrapper.find('.modal-close-btn').trigger('click');
 
@@ -558,7 +572,7 @@ describe('App - métricas', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -576,7 +590,7 @@ describe('App - métricas', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -591,18 +605,10 @@ describe('App - métricas', () => {
   });
 
   it('cuenta un fallo de multimedia al abrir un asset no disponible', async () => {
-    // En el entorno de test todos los assets existen, así que se simula la
-    // situación de despliegue en la que un archivo falta.
-    const opcion = preguntas[6].opciones[0];
-    const multimediaOriginal = opcion.multimedia;
-    opcion.multimedia = { ...multimediaOriginal!, unavailable: true };
+    attachMultimediaFixture(true);
 
     const wrapper = mount(App);
     await loginAndStart(wrapper);
-    for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
-      await wrapper.find('.option-card').trigger('click');
-      await continuarPregunta(wrapper);
-    }
 
     expect(metrics.value('multimedia_failed')).toBe(0);
 
@@ -610,16 +616,12 @@ describe('App - métricas', () => {
 
     expect(metrics.value('multimedia_failed')).toBe(1);
     expect(wrapper.find('.photo-modal').exists()).toBe(true);
-    opcion.multimedia = multimediaOriginal;
   });
 
   it('no cuenta fallo de multimedia cuando el asset está disponible', async () => {
+    attachMultimediaFixture();
     const wrapper = mount(App);
     await loginAndStart(wrapper);
-    for (let questionIndex = 0; questionIndex < 6; questionIndex++) {
-      await wrapper.find('.option-card').trigger('click');
-      await continuarPregunta(wrapper);
-    }
 
     await wrapper.find('.option-media-viewer').trigger('click');
 
@@ -633,7 +635,7 @@ describe('App - métricas', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -656,7 +658,7 @@ describe('App - errores de red', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -688,7 +690,7 @@ describe('App - errores de red', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -718,7 +720,7 @@ describe('App - errores de red', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -764,7 +766,7 @@ describe('App - logging controlado', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -783,7 +785,7 @@ describe('App - logging controlado', () => {
     const wrapper = mount(App);
     await loginAndStart(wrapper);
 
-    for (let index = 0; index < 10; index++) {
+    for (let index = 0; index < preguntas.length; index++) {
       await wrapper.find('.option-card').trigger('click');
       await continuarPregunta(wrapper);
     }
@@ -813,7 +815,14 @@ describe('App - logging controlado', () => {
 });
 
 describe('App - la gala de premios', () => {
-  const CONTADORES = { 'tonto-1': 3, 'tonto-2': 1, 'casper-1': 2, 'casper-2': 2 };
+  const CONTADORES = {
+    'mensaje-1': 3,
+    'mensaje-2': 1,
+    'tonto-1': 3,
+    'tonto-2': 1,
+    'casper-1': 2,
+    'casper-2': 2,
+  };
 
   /**
    * La tarta se sustituye por una marca: aquí se prueba el camino desde la
@@ -867,7 +876,7 @@ describe('App - la gala de premios', () => {
     expect(wrapper.find('.hero-title').text()).not.toBe('Los premios');
     // La pantalla de bienvenida ha sustituido al formulario de la palabra.
     expect(wrapper.find('input.field-input').exists()).toBe(false);
-    expect(wrapper.text()).toContain('a salir las preguntas');
+    expect(wrapper.text()).toContain('Las preguntas aparecerán una a una.');
   });
 
   it('pasa la palabra ya recortada a los resultados y a la validación', async () => {
@@ -903,7 +912,7 @@ describe('App - la gala de premios', () => {
     expect(wrapper.text()).toContain('votos de 4 personas');
 
     vi.mocked(mockAppServices.getResults).mockResolvedValue(
-      calcularResultadoEncuesta(preguntas, { ...CONTADORES, 'tonto-1': 9 }),
+      calcularResultadoEncuesta(preguntas, { ...CONTADORES, 'mensaje-1': 9 }),
     );
     const [recargar] = wrapper.findAll('.footer-actions button');
     await recargar!.trigger('click');

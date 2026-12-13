@@ -58,8 +58,8 @@ const visorMultimediaAbierto = ref(false);
 const multimediaActual = ref<Multimedia | null>(null);
 
 /*
- * La gala no es un paso del cuestionario: son otras diez preguntas, con otras
- * reglas y otro vocabulario. Meterla en la máquina de estados de la encuesta la
+ * La gala no es un paso del cuestionario: es otra pantalla, con otras reglas y
+ * otro vocabulario. Meterla en la máquina de estados de la encuesta la
  * mezclaría con el voto, así que son dos pantallas y una bandera que decide
  * cuál se enseña.
  */

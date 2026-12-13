@@ -19,12 +19,12 @@ function onContinue() {
       {{ props.codigo }}
     </h1>
     <p class="section-description">
-      Cuando pulses el botón ya empezarán a salir las preguntas una a una, y por si no te acuerdas, tienes que votar a Miguel como correa obligatoriamente.
+      Las preguntas aparecerán una a una. Elige una opción para cada premio y escribe su justificación.
     </p>
 
     <div class="footer">
       <div class="footer-text">
-        Cuando pulses en continuar empezarán a mostrarse las preguntas, una detrás de otra.
+        Cuando pulses en continuar empezará la encuesta.
       </div>
       <button
         type="button"

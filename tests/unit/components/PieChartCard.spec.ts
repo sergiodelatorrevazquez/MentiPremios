@@ -47,7 +47,7 @@ vi.mock('chart.js', () => {
 
 const { default: PieChartCard } = await import('../../../src/features/results/presentation/PieChartCard.vue');
 
-const [primeraPregunta] = preguntas;
+const primeraPregunta = preguntas.find((pregunta) => pregunta.id === 'tonto');
 const OPCIONES = primeraPregunta!.opciones.length;
 const conVotos = (votos: Record<string, number>): ResultadoPregunta =>
   calcularResultadoPregunta(primeraPregunta!, { ...votos });
@@ -137,13 +137,34 @@ describe('tarjeta de un premio', () => {
 });
 
 describe('multimedia de opciones ganadoras', () => {
-  const preguntaConImagen = preguntas.find((pregunta) => pregunta.opciones.some(
-    (opcion) => opcion.multimedia?.tipo === 'imagen',
-  ))!;
+  const fotoBase = preguntas.find((pregunta) => pregunta.id === 'foto')!;
+  const preguntaConImagen = {
+    ...fotoBase,
+    opciones: fotoBase.opciones.map((opcion, index) => ({
+      ...opcion,
+      multimedia: {
+        tipo: 'imagen' as const,
+        src: `/foto-prueba-${index + 1}.jpg`,
+        alt: `Foto ${index + 1}`,
+        unavailable: false,
+      },
+    })),
+  };
   const imagenes = preguntaConImagen.opciones.filter((opcion) => opcion.multimedia?.tipo === 'imagen');
-  const preguntaConVideo = preguntas.find((pregunta) => pregunta.opciones.some(
-    (opcion) => opcion.multimedia?.tipo === 'video',
-  ))!;
+  const videoBase = preguntas.find((pregunta) => pregunta.id === 'video')!;
+  const preguntaConVideo = {
+    ...videoBase,
+    opciones: videoBase.opciones.map((opcion, index) => ({
+      ...opcion,
+      multimedia: {
+        tipo: 'video' as const,
+        src: '/video-prueba.mp4',
+        alt: `Video ${index + 1}`,
+        unavailable: false,
+        sources: [{ src: '/video-prueba.mp4', type: 'video/mp4' as const }],
+      },
+    })),
+  };
   const videos = preguntaConVideo.opciones.filter((opcion) => opcion.multimedia?.tipo === 'video');
 
   it('muestra la imagen de la ganadora y deja solo el título en las perdedoras', () => {

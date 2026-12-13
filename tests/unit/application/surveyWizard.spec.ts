@@ -221,6 +221,6 @@ describe('respuestas completas', () => {
 
     // El indice ya no apunta a una pregunta real, asi que la transicion no avanza,
     // pero la respuesta de la pregunta anterior sigue guardada.
-    expect(enOtro.respuestas).toEqual({ tonto: 'tonto-1' });
+    expect(enOtro.respuestas).toEqual({ mensaje: 'tonto-1' });
   });
 });

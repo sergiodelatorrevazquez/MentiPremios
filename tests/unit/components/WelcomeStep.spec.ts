@@ -18,8 +18,8 @@ describe('WelcomeStep', () => {
     it('explica que las preguntas saldrán una a una', () => {
       const wrapper = mountWelcomeStep();
 
-      expect(wrapper.text()).toContain('empezarán a salir las preguntas una a una');
-      expect(wrapper.text()).toContain('tienes que votar a Miguel como correa obligatoriamente');
+      expect(wrapper.text()).toContain('Las preguntas aparecerán una a una.');
+      expect(wrapper.text()).toContain('Elige una opción para cada premio y escribe su justificación.');
     });
   });
 

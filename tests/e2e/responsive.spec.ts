@@ -8,9 +8,8 @@ const HARNESS = '/tests/e2e/harness/harness.html';
  */
 const LONG_SECRET = 'mariajosefernandezdelavegaysanzdesantamariadelossa';
 const SECRET = 'mentipremios';
-const LAST_QUESTION = 10;
-const MemeQuestion = 6;
-const MultimediaQuestion = 7;
+const LAST_QUESTION = 11;
+const GroupQuestion = 7;
 const MIN_TOUCH_TARGET_PX = 44;
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) <= 640;
@@ -108,13 +107,14 @@ test.describe('responsive layout', () => {
     }
   });
 
-  test('a question with many options stays inside the viewport', async ({ page }) => {
+  test('a group award with every member stays inside the viewport', async ({ page }) => {
     await login(page);
-    await answerUntil(page, MemeQuestion);
+    await answerUntil(page, GroupQuestion);
 
     await expectNoHorizontalOverflow(page);
-    await expect(page.locator('.options-grid')).toHaveClass(/options-grid--8/);
-    await expect(page.locator('.option-card')).toHaveCount(8);
+    await expect(page.locator('.hero-title')).toHaveText('Revolución del Año');
+    await expect(page.locator('.options-grid')).toHaveClass(/options-grid--14/);
+    await expect(page.locator('.option-card')).toHaveCount(14);
 
     const clipped = await page.locator('.option-text').evaluateAll((nodes) =>
       nodes.filter((node) => node.scrollWidth > node.clientWidth + 1).length,
@@ -132,27 +132,6 @@ test.describe('responsive layout', () => {
       );
       expect(smallest, 'every option stays tappable').toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
     }
-  });
-
-  test('multimedia options keep their preview and open a reachable dialog', async ({ page }) => {
-    await useTallMedia(page);
-    await login(page);
-    await answerUntil(page, MultimediaQuestion);
-
-    await expectNoHorizontalOverflow(page);
-    for (const preview of await page.locator('.option-media').all()) {
-      const box = (await preview.boundingBox())!;
-      const grid = (await page.locator('.options-grid').boundingBox())!;
-      expect(box.width).toBeLessThanOrEqual(grid.width + 1);
-    }
-
-    await page.locator('.option-media-viewer').first().click();
-    const dialog = page.locator('.photo-modal');
-    await expect(dialog).toBeVisible();
-    await expect(page.locator('.option-card').first()).toHaveAttribute('aria-pressed', 'false');
-    await expectInsideViewport(page, '.photo-modal-image, .photo-modal-video');
-    await expectInsideViewport(page, '.modal-close-btn');
-    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden');
   });
 
   test('the photo dialog keeps the close button on screen for a tall image', async ({ page }) => {
