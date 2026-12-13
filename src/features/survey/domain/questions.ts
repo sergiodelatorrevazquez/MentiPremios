@@ -54,7 +54,7 @@ const audiosDelAno = [
   { texto: 'Sergio y la aventura con la policía', path: MULTIMEDIA_ASSET_PATHS.audio1 },
   { texto: 'Enrique, no se que hace', path: MULTIMEDIA_ASSET_PATHS.audio2 },
   { texto: 'Maroto y el trabajo más original', path: MULTIMEDIA_ASSET_PATHS.audio3 },
-  { texto: 'La madre de Maroto quería que se enteraran del robo en Marruecos', path: MULTIMEDIA_ASSET_PATHS.audio4 },
+  { texto: 'Se nota que es del norte', path: MULTIMEDIA_ASSET_PATHS.audio4 },
 ];
 
 function opcionesIntegrantes(questionId: QuestionId): Opcion[] {
