@@ -30,7 +30,18 @@ const textosMensaje = [
   '"Porque se ríe el pelo nancy" - Dani'];
 
 const textosMeme = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
-const textosAnecdota = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
+const textosAnecdota = [
+  'Chinada de Rodri por la caída a lo Fernanod Torres',
+  'Enrique le vende a la profesora de religión del Revello que estudió allí',
+  'Rodri se pasa 15 minutos de la segunda parte en Granada perdido en las gradas',
+  'Joseal dice: que baiteada',
+  'Hinda le pregunta a Jose cómo te llamas después de una hora hablando',
+  'Enrique calvo en Movistar 1,1M de reproducciones',
+  'El pato que interrumpe',
+  'La policia se lleva a Sergiodltv por mear como si fuera un pederasta',
+  'Dani prime',
+  'Ale le dice a Ornella: Pero bueno nos liamos tu y yo'];
+  
 const textosFoto = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
 const textosVideo = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
 const textosPersonaje = ['Placeholder 1', 'Placeholder 2', 'Placeholder 3', 'Placeholder 4'];
